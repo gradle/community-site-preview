@@ -2483,7 +2483,7 @@ For reference, the source of DCL is in the <code>declarative-dsl-*</code> and <c
 <ul>
 <li><strong>The language.</strong> DCL files were named <code>settings.gradle.dcl</code> and <code>build.gradle.dcl</code>. The language was a small subset of the Kotlin syntax.</li>
 <li><strong>Project types.</strong> Plugins contributed project types, such as <code>javaApplication</code> or <code>androidApplication</code>, and you configured one of them in each project file. The plugins defined the project types in Java or Kotlin code. The apply action of a project type read the values of its block, and configured the project. Other plugins worked with the project type through its build model.</li>
-<li><strong>Prototype plugins and tools.</strong> The <code>org.gradle.experimental.jvm-ecosystem</code>, <code>org.gradle.experimental.kmp-ecosystem</code> and <code>org.gradle.experimental.android-ecosystem</code> plugins contributed project types, with more prototypes for C++ and Swift. Android Studio, IntelliJ IDEA, VS Code and Eclipse had preview support. The <a href="https://github.com/gradle/gradle-client">Gradle Client</a> showed features that the editors did not have yet.</li>
+<li><strong>Prototype plugins and tools.</strong> The <code>org.gradle.experimental.jvm-ecosystem</code>, <code>org.gradle.experimental.kmp-ecosystem</code> and <code>org.gradle.experimental.android-ecosystem</code> plugins contributed project types, with more prototypes for C++ and Swift. Android Studio, IntelliJ IDEA, VS Code and Eclipse had preview support.</li>
 </ul>
 <p>A DCL project file looked like this:</p>
 <div class="language-kotlin highlight"><span class="filename">build.gradle.dcl</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">javaApplication</span><span class="w"> </span><span class="p">{</span>
@@ -2661,8 +2661,7 @@ For the steps of a migration, see <a href="../../get-started/existing-build/">Mi
 <li><strong>The prototype plugins:</strong> the <code>org.gradle.experimental.*</code> plugins stay on the Gradle Plugin Portal, and are deprecated.</li>
 <li><strong>The repositories:</strong> these repositories of the Gradle team are archived:<ul>
 <li>the samples, <code>gradle/declarative-samples-java-app</code>, <code>-kotlin-app</code>, <code>-android-app</code> and <code>-agp-app</code>;</li>
-<li>the language server of DCL, <code>gradle/declarative-lsp</code>, and its extension for VS Code, <code>gradle/declarative-vscode-extension</code>;</li>
-<li>the Gradle Client, <code>gradle/gradle-client</code>.</li>
+<li>the language server of DCL, <code>gradle/declarative-lsp</code>, and its extension for VS Code, <code>gradle/declarative-vscode-extension</code>.</li>
 </ul>
 </li>
 <li><strong>Eclipse:</strong> the Gradle team will remove the support for DCL from Buildship.</li>
