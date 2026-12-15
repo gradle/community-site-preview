@@ -1,0 +1,3506 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Defaults rules and presets: their heads, their layers, how lists and maps compose, how records and extensions merge, and the conflicts that the evaluator reports.">
+      
+      
+      
+        <link rel="canonical" href="https://declarative.gradle.org/language/defaults/">
+      
+      
+        <link rel="prev" href="../packages/">
+      
+      
+        <link rel="next" href="../evaluation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Defaults and presets - Declarative Gradle with XDL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Lato";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/xdl.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+    
+    
+  
+  
+    <link rel="alternate" type="text/markdown" href="index.md">
+  
+  <link rel="describedby" href="../../llms.txt">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#defaults-and-presets" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-header__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Declarative Gradle with XDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Defaults and presets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+  <div class="xdl-ribbon"><span>Experimental</span></div>
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/new-builds/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/distribution/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../gradle/integration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Documentation
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../playground/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Playground
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../resources/status/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-nav__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    Declarative Gradle with XDL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/new-builds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create new builds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/sample-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explore a sample build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/existing-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate an existing build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start with a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools in the distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editors
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editors
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/intellij/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IntelliJ IDEA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/neovim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neovim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/emacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emacs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/agents/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Programs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Programs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-fmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-fmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-gradle-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-gradle-sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-lsp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-lsp-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp-client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gradle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gradle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How XDL works in Gradle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/builds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configure a Gradle build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write declarative plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterns for plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/other-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work with other plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types and values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traits and extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages and doc references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defaults and presets
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defaults and presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#defaults-presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Properties for defaults rules and presets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defaults rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Defaults rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#heads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The head of a rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rule-bodies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The body of a rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#specificity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specificity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Composing lists and maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deep-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Records and extensions merge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflicts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Presets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invoke-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invoke a preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#preset-priority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Priority of a preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#preset-heads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preset heads and references
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effective definition and diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/dcl-prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DCL prototype
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#defaults-presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Properties for defaults rules and presets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defaults rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Defaults rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#heads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The head of a rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rule-bodies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The body of a rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#specificity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specificity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Composing lists and maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deep-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Records and extensions merge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflicts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Presets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invoke-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invoke a preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#preset-priority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Priority of a preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#preset-heads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preset heads and references
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../gradle/integration/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Documentation
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../basics/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Language
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  <p class="xdl-gradle-version">Gradle 9.10.0-milestone-2</p>
+
+  
+                  
+
+
+  
+  
+
+
+<h1 id="defaults-and-presets">Defaults and presets<a class="headerlink" href="#defaults-and-presets" title="Permanent link">&para;</a></h1>
+<p>A <a href="../basics/#required-defaulted-optional">schema default</a> is one fallback value for one property.
+A Gradle build has more sources of defaults, such as its settings file and each of its plugins.
+For these sources, XDL has <em>composable defaults</em>, which the evaluator composes into the <a href="../evaluation/#effective-definition">effective definition</a> of a configuration.
+They are defaults rules, which the evaluator uses wherever their head matches, and presets, which you invoke by name.
+In a <a href="../../gradle/integration/">Gradle build</a>, a declarative Gradle plugin ships defaults rules and presets in its <a href="../../gradle/plugins/">descriptor</a>.
+Gradle orders the rules in <a href="../../gradle/builds/#defaults-and-their-layers">the layers of defaults</a> of a build.
+To invoke a preset in a Gradle project file, see <a href="../../gradle/builds/#presets">Presets: defaults invoked by name</a>.</p>
+<p>To try a pair of this page in the <a href="../../playground/">playground</a>, click <em>Open in playground</em> under the pair.
+The examples with several files require a <a href="../basics/#two-languages">host program</a> that sets up their layers, so they have no such link.</p>
+<h2 id="defaults-presets">Properties for defaults rules and presets<a class="headerlink" href="#defaults-presets" title="Permanent link">&para;</a></h2>
+<p>The built-in type <code>default</code> holds a <a href="#rules">defaults rule</a>, not a value.
+In a schema, you use it only in two property types: <code>[default]</code>, a list of rules, and <code>[String: default]</code>, a map of presets by name.
+In this pair, the <a href="../basics/#roots">root</a> <code>Workspace</code> declares both, and the configuration holds one rule and one preset:</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">workspace.xdls</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">trait</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">publishJavadoc</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">?</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">}</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">root</span><span class="w"> </span><span class="nc">Library</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="na">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="na">javaVersion</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="na">tags</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">root</span><span class="w"> </span><span class="nc">Workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="hll"><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span></span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="hll"><span class="w">    </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span></span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">workspace.xdl</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="c1">// ambient defaults rules</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">javaVersion</span><span class="w"> </span><span class="mi">17</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="c1">// presets, by name</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nv">java17Lib</span><span class="p">:</span><span class="w"> </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">javaVersion</span><span class="w"> </span><span class="mi">17</span><span class="w"> </span><span class="na">publishJavadoc</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.dZHBagIxEIb3nKf4H0AQT5ZAEby19FAotAfxMNGoqXEjk9mKlH11MZtdV5fS28z8me-fmRRFcREmJ3ivjHdxR8Zb_Crg2Oav9EPrsNKYh-BnqlaKQxC8OcPEZ5yc7P60-k5sYqCkg9X4EHblNhe-E_LTcnSh1HgpBc94yoLQNmos2qfLWarVveFX4H080qp1OA0yYG03VHlpurswt6ct2EYrd6rGo97gh6jxGHQwzqapbkxw5W1UdxMsMrrf8nEhTKaoR0lftrDOfwRzzodQ_UgdpemdTNM59f_A4VdAuLI3k1pdAQ.bGFuZ3VhZ2UvZGVmYXVsdHMvI2RlZmF1bHRzLXByZXNldHM">Open in playground</a></p>
+<ul>
+<li>A <code>[default]</code> property holds <em>ambient</em> defaults rules, which the evaluator uses wherever their head matches.</li>
+<li>A <code>[String: default]</code> property holds <a href="#presets">presets</a>, which are rules with a name that you invoke by name.</li>
+<li>Only a root declares a <code>[default]</code> or a <code>[String: default]</code> property, directly or through a <a href="../extensions/#traits">trait</a> that it carries.
+  Such a property in a <a href="../types/#records">record</a> or an <a href="../extensions/#extensions">extension</a> is an error.</li>
+<li><code>[default]</code> and <code>[String: default]</code> are the only valid uses of <code>default</code>.
+  Every other use, such as a <a href="../types/#unions">union</a> branch or a map key, is an error.</li>
+<li><code>default</code> is the name of a built-in type, not a keyword.</li>
+<li>You cannot assign either property in the body of a rule, so there are no defaults of defaults.</li>
+</ul>
+<p>For example, a <code>defaults: [default]?</code> property in a record <code>Options</code> is an error:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>'[default]'-typed property 'defaults' is not allowed on record 'Options'; a defaults slot may only be declared on a root (directly or via a trait it carries)
+</span></code></pre></div>
+<h2 id="rules">Defaults rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<p>A <em>defaults rule</em> is an element of a <code>[default]</code> list.
+It has a <a href="#heads">head</a> and a body, as a block of a configuration has.
+The head names what the rule matches, and the body holds default values.
+The evaluator uses the assignments of the body as defaults for everything that the head matches.</p>
+<div class="grid pair">
+<div class="language-xdls highlight"><span class="filename">workspace.xdls</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">trait</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="na">publishJavadoc</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">?</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">}</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">root</span><span class="w"> </span><span class="nc">Library</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="na">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="na">javaVersion</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="na">tags</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">root</span><span class="w"> </span><span class="nc">Workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">workspace.xdl</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="c1">// the `library` root's block name</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">javaVersion</span><span class="w"> </span><span class="mi">17</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="c1">// every definition carrying the `Publishable` trait</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">publishJavadoc</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p>Both rules match a plain <code>library</code> definition:</p>
+<div class="language-xdl highlight"><span class="filename">library.xdl</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="s2">"app"</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This example requires a host program that puts <code>workspace.xdl</code> in a <a href="#layers">layer</a>, and evaluates <code>library.xdl</code> with it.
+For example, Gradle puts the rules of the settings file in the <code>settings</code> layer.
+When a host program puts <code>workspace.xdl</code> in a layer named <code>settings</code>, the effective definition of <code>library.xdl</code> is:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of library.xdl</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>library (root Library)
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  name: String = "app" (config)
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  javaVersion: Int = 17 (settings default for root library)
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  publishJavadoc: Bool = true (settings default for trait Publishable)
+</span></code></pre></div>
+<ul>
+<li>The <a href="../evaluation/#provenance">provenance</a> of a default names its layer and the head of its rule, such as <code>settings default for root library</code>.</li>
+<li>The rule with the head <code>library</code> wins over the schema default, so <code>javaVersion</code> is <code>17</code>, not <code>8</code>.</li>
+<li>The rule with the head <code>Publishable</code> matches <code>library</code>, because <code>Library</code> carries the trait <code>Publishable</code>.</li>
+</ul>
+<h3 id="heads">The head of a rule<a class="headerlink" href="#heads" title="Permanent link">&para;</a></h3>
+<p>The head names what the rule matches, with no keyword such as <code>root</code> or <code>trait</code>.
+It has five forms, each with a label in the provenance of a value.
+In the labels of the table, <code>&lt;layer&gt;</code> names the layer of the rule:</p>
+<table>
+<thead>
+<tr>
+<th>Head</th>
+<th>Example</th>
+<th>Matches</th>
+<th>Provenance label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A root, by its <a href="../basics/#roots">block name</a> or its declared name</td>
+<td><code>library { javaVersion 17 }</code></td>
+<td>Every <a href="../basics/#roots">definition</a> of the root.</td>
+<td><code>&lt;layer&gt; default for root library</code></td>
+</tr>
+<tr>
+<td>A trait</td>
+<td><code>Publishable { publishJavadoc true }</code></td>
+<td>Every definition, record value and <a href="../extensions/#activation">active</a> extension whose declaration carries the trait.</td>
+<td><code>&lt;layer&gt; default for trait Publishable</code></td>
+</tr>
+<tr>
+<td>An intersection of traits</td>
+<td><code>A &amp; B { … }</code></td>
+<td>Every definition, record value and active extension whose declaration carries all the traits.</td>
+<td><code>&lt;layer&gt; default for trait A &amp; B</code></td>
+</tr>
+<tr>
+<td>A record</td>
+<td><code>Resources { memory 1024 }</code></td>
+<td>Every value of the record.</td>
+<td><code>&lt;layer&gt; default for record Resources</code></td>
+</tr>
+<tr>
+<td>An extension, by its block name or its declared name</td>
+<td><code>jvm { toolchain 21 }</code></td>
+<td>The extension, in each body where it is active.</td>
+<td><code>&lt;layer&gt; default for extension jvm</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A root or an extension has two names, and you can write either name in the head.
+  <code>library { … }</code> and <code>Library { … }</code> match the same root, and the label names its block name.</li>
+<li>A rule headed by an extension does not <a href="../extensions/#activation">activate</a> the extension.
+  The evaluator uses the defaults of the rule where you activate the extension.</li>
+<li>An intersection names each trait once, and no record.
+  <code>A &amp; B</code> and <code>B &amp; A</code> are the same head.
+  A newline can follow <code>&amp;</code>.</li>
+<li>In a configuration, only the head of a defaults rule can be an intersection.</li>
+<li>When the bare name of a head is ambiguous, qualify it by its package, as <code>tools.Publishable</code>.
+  You can qualify each part of an intersection separately.</li>
+<li>A qualified head names a declared name, as <code>tools.Library</code>, and never a block name.
+  See <a href="../packages/#qualified-names">Qualified names in a configuration</a>.</li>
+<li>When several rules of one contributor match a value, the evaluator orders them by <a href="#specificity">specificity</a>.</li>
+</ul>
+<p>With the schema of <a href="#deep-merge">Records and extensions merge</a>, a record in an intersection, as in <code>Jvmable &amp; Resources { cpu 2 }</code>, is an error:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>record 'Resources' cannot be combined in a trait intersection
+</span></code></pre></div>
+<p>When the first line of <code>workspace.xdls</code> is <code>package tools</code>, a head with a qualified block name, as <code>tools.library { javaVersion 17 }</code>, is an error:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>unknown target 'tools.library' in a defaults rule; a qualified rule head names a declaration by its declared name; did you mean 'tools.Library'?
+</span></code></pre></div>
+<h3 id="rule-bodies">The body of a rule<a class="headerlink" href="#rule-bodies" title="Permanent link">&para;</a></h3>
+<p>In the body, you assign the properties that the definitions of the head accept.
+A nested block of the body, for a record or an extension, is one step of a <em>path</em> from the head.
+The rule holds defaults only for the values at the end of its paths.</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">deps.xdls</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">record</span><span class="w"> </span><span class="nc">Dep</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="na">version</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0"</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">}</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">root</span><span class="w"> </span><span class="nc">Service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="na">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="na">dep</span><span class="p">:</span><span class="w"> </span><span class="nc">Dep</span><span class="p">?</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="na">tool</span><span class="p">:</span><span class="w"> </span><span class="nc">Dep</span><span class="p">?</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">deps.xdl</span><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="na">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nc">service</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">dep</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">version</span><span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nc">Dep</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">version</span><span class="w"> </span><span class="s2">"2"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="na">dep</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="na">tool</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.VY6xCsIwEIYz5yl-MjuoY0Bc-gYdSwdpTgmUplxiFzl8dZu0SlyO__j--zil1JtpCOzQ0IyXBhbi6MNk0Sb20wMXmKPRojWHkNASL36g0oxVBhzNNkuuZUshjNXq6H57jiladHvsM5DVW1u-NXTl6oeyfJ37azAnA4EcSqn5R2ezgb7oViR6-yYn0R8.bGFuZ3VhZ2UvZGVmYXVsdHMvI3J1bGUtYm9kaWVz">Open in playground</a></p>
+<p>In the playground, the rules of the configuration pane are in the layer <code>playground</code>.
+The effective definition of <code>deps.xdl</code> holds these values:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of deps.xdl (excerpt)</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>service (root Service)
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  dep: Dep (config)
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    version: String = "1" (playground default for root service)
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  tool: Dep (config)
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    version: String = "2" (playground default for record Dep)
+</span></code></pre></div>
+<ul>
+<li>The rule <code>service { dep { … } }</code> matches the <code>dep</code> of <code>service</code>, and not its <code>tool</code>, though both hold a <code>Dep</code>.</li>
+<li>The rule <code>Dep { … }</code> matches every value of <code>Dep</code>, wherever it is, here <code>dep</code> and <code>tool</code>.</li>
+<li>At <code>dep.version</code>, both rules match, and the <code>service</code> rule wins by <a href="#specificity">specificity</a>.</li>
+<li>The provenance names the head of the rule that wins, and not the record that holds the property.</li>
+<li>At a union-typed property, a <a href="../types/#typed-record-definitions">typed record definition</a> names the branch.
+  Without it, the evaluator infers the branch from the keys of the body, as in <a href="../types/#structural-inference">structural inference</a>.</li>
+<li>When the body holds the block of an extension, the extension is active in everything that the rule matches.</li>
+<li>You cannot assign a <code>[default]</code> or a <code>[String: default]</code> property in a rule, at any depth.</li>
+<li>You cannot invoke a <a href="#presets">preset</a> in a defaults rule.</li>
+</ul>
+<p>An invocation of a preset <code>quiet</code> in a defaults rule is an error:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>preset 'quiet' cannot be invoked in a defaults rule; presets can only be referenced from other presets
+</span></code></pre></div>
+<h3 id="specificity">Specificity<a class="headerlink" href="#specificity" title="Permanent link">&para;</a></h3>
+<p>Several rules of one <em>contributor</em>, such as one Gradle plugin, can match one value.
+The evaluator orders them by their <em>specificity</em>:</p>
+<ul>
+<li>The rule whose path names more enclosing blocks wins, whatever its head.</li>
+<li>Between two rules whose paths have the same length, the more specific head wins.
+  From the least specific to the most specific, the heads are a trait, an intersection of traits, a record or an extension, and a root.</li>
+</ul>
+<p>In the pair of <a href="#rule-bodies">The body of a rule</a>, the path of <code>service { dep { … } }</code> names <code>dep</code>, and <code>Dep { … }</code> has an empty path.
+At <code>dep.version</code>, the <code>service</code> rule wins.</p>
+<p>The evaluator never orders the rules of two contributors by specificity.
+It orders them by their <a href="#layers">layers</a> and their authority, or they <a href="#conflicts">conflict</a>.</p>
+<h2 id="layers">Layers<a class="headerlink" href="#layers" title="Permanent link">&para;</a></h2>
+<p>Defaults come from several sources, which the host program orders in <em>layers</em>:</p>
+<ul>
+<li>The schema defaults are the lowest layer.</li>
+<li>A value that you write in the configuration is in the highest layer, <code>config</code>.</li>
+<li>For a property with one value, a higher layer wins over all the layers below it.</li>
+<li>A <a href="#lists-maps">list or a map</a> composes instead, and a <a href="#deep-merge">record or an extension</a> merges leaf by leaf.</li>
+</ul>
+<p>Two contributors of one layer, such as two Gradle plugins, can also have an order, which the host program defines.
+This order is their <em>authority</em>, and the contributor with the higher authority wins.
+The <em>priority</em> of a contribution comes from its layer, then from the authority of its contributor, then from the <a href="#specificity">specificity</a> of its rule.</p>
+<p>The host program defines the layers, and puts the rules of each file in a layer.
+The evaluator composes the rules of another file only when a host program gives them to it.</p>
+<ul>
+<li>In a Gradle build, Gradle defines the layers and the authority of plugins.
+  See <a href="../../gradle/builds/#which-default-wins">Which default wins</a>.</li>
+<li>In the <a href="../../playground/">playground</a>, the evaluator composes only the rules of the configuration pane, in one layer named <code>playground</code>.</li>
+</ul>
+<h2 id="lists-maps">Composing lists and maps<a class="headerlink" href="#lists-maps" title="Permanent link">&para;</a></h2>
+<p>A contribution to a list or a map composes with the other contributions to the property, by the rules of its operations.
+At a list or a map property, a block is an <em>operation record</em> (op record), whose properties are the operations of the composition.
+You write an op record in a rule or in a configuration.</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">tags.xdls</span><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">root</span><span class="w"> </span><span class="nc">Library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="na">tags</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">tags.xdl</span><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">      </span><span class="na">tags</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">seed</span><span class="w"> </span><span class="p">[</span><span class="s2">"core"</span><span class="p">]</span><span class="w"> </span><span class="na">prepend</span><span class="w"> </span><span class="p">[</span><span class="s2">"base"</span><span class="p">]</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"audit"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"app"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.VYw7DsIwEERd-xSj1JyAhgsgGkrLxQYvkaUottZOgSLfPbEJEKqdffNRSt0khIyr74XkhUUD40EDmYZ0hrln8dNgL405ftI85sp32Yyiiz6WPzGY1vrffS9jQWJ2MN0jCHcWUTjyVEFPqQKK-0-z83kDpdXLaTtWf1d-sRhbqOgV.bGFuZ3VhZ2UvZGVmYXVsdHMvI2xpc3RzLW1hcHM">Open in playground</a></p>
+<p>In the effective definition, each element of the composed list has its provenance.
+The playground names the file of its configuration pane <code>config.xdl</code>, so the elements of the rule come from <code>config.xdl</code>:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of tags.xdl (excerpt)</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>library (root Library)
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  tags: [String] (composed)
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    [0]: "base" (config.xdl, playground)
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    [1]: "core" (config.xdl, playground)
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    [2]: "audit" (config.xdl, playground)
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    [3]: "app" (config)
+</span></code></pre></div>
+<p>A list composes on three <em>planes</em>, one for each family of operations: the seed, the prepends and the appends.
+The evaluator assembles the prepends, then the seed, then the appends.
+The prepends and the appends are opposite planes.
+Here, the <code>append</code> of the configuration has a higher priority than the <code>append</code> of the rule, so it goes last.</p>
+<p>A map composes in the same way.
+In this pair, the rule and the configuration each have a <code>put</code>:</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">catalog.xdls</span><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">root</span><span class="w"> </span><span class="nc">Catalog</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="na">catalog</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="na">versions</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">catalog.xdl</span><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="na">catalog</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="nc">catalog</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">      </span><span class="na">versions</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">put</span><span class="w"> </span><span class="p">[</span><span class="nv">groovy</span><span class="p">:</span><span class="w"> </span><span class="s2">"4.0"</span><span class="p">,</span><span class="w"> </span><span class="nv">junit</span><span class="p">:</span><span class="w"> </span><span class="s2">"5.10"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">  </span><span class="na">versions</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">put</span><span class="w"> </span><span class="p">[</span><span class="nv">junit</span><span class="p">:</span><span class="w"> </span><span class="s2">"5.11"</span><span class="p">,</span><span class="w"> </span><span class="nv">kotlin</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.2"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.ZY7BCsIwEER7zlcMOZfQFr304sFP8GbJIWgt0ZBIui1Iyb-bRsWIp5ll5u1uURRH7xxhr0gZN2BhwCnzwNz7UTs7tugO5LUdWrxU7lJ-7i9qMrTmb5uCwALLF31q6BL1e-N7BQvuE6Eb4lfzowXfiIqXuE5WU5y2oq64jMtXJpRRJPuHs3Yd4Zsjo22cG9EkOLAn.bGFuZ3VhZ2UvZGVmYXVsdHMvI2xpc3RzLW1hcHM">Open in playground</a></p>
+<p>In the effective definition, each entry of the composed map has its provenance:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of catalog.xdl (excerpt)</span><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>catalog (root Catalog)
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>  versions: [String: String] (composed)
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    "groovy": "4.0" (config.xdl, playground)
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>    "junit": "5.11" (config; overrides config.xdl, playground)
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>    "kotlin": "2.2" (config)
+</span></code></pre></div>
+<p>At <code>junit</code>, the <code>put</code> of the configuration wins over the <code>put</code> of the rule, and the other keys compose.</p>
+<p>Lists have six operations:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seed</code></td>
+<td>The value at this layer. It seals nothing, so the layers below and above still compose with it. Among several seeds, the seed of the highest priority wins.</td>
+</tr>
+<tr>
+<td><code>prepend</code></td>
+<td>Elements at the start. A <code>prepend</code> is sticky, so it stays in the composition with the other layers. The <code>prepend</code> of the highest priority goes first.</td>
+</tr>
+<tr>
+<td><code>append</code></td>
+<td>Elements at the end. An <code>append</code> is sticky, as a <code>prepend</code> is. The <code>append</code> of the highest priority goes last.</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>Elements to remove from the layers strictly below. A <code>remove</code> never matches an element of its own layer or of a layer above.</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td>A floor. The value at this layer is the value of the <code>reset</code>, and the evaluator drops the contributions below. Higher layers still compose on top.</td>
+</tr>
+<tr>
+<td><code>restrict</code></td>
+<td>A lock. The value at this layer is the value of the <code>restrict</code>, and higher layers have no effect on it. Lower layers still compose.</td>
+</tr>
+</tbody>
+</table>
+<p>Maps have six operations too, with <code>put</code> and <code>sort</code> in place of <code>prepend</code> and <code>append</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seed</code></td>
+<td>The value at this layer. It seals nothing, so the layers below and above still compose with it. Among several seeds, the seed of the highest priority wins.</td>
+</tr>
+<tr>
+<td><code>put</code></td>
+<td>Entries to add, or to replace. A <code>put</code> is sticky. Different keys never conflict.</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td>An order for the keys that it names, as written. The map gets no key from a <code>sort</code>, and a key that the map does not have has no effect.</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>Keys to remove from the layers strictly below. A <code>remove</code> never matches a key of its own layer or of a layer above.</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td>A floor. The value at this layer is the value of the <code>reset</code>, and the evaluator drops the contributions below. Higher layers still compose on top.</td>
+</tr>
+<tr>
+<td><code>restrict</code></td>
+<td>A lock. The value at this layer is the value of the <code>restrict</code>, and higher layers have no effect on it. Lower layers still compose.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A bare literal is a <code>seed</code>, so <code>tags ["a"]</code> is <code>tags { seed ["a"] }</code>.</li>
+<li><code>seed</code> seals nothing, <code>reset</code> seals below, and <code>restrict</code> seals above.</li>
+<li>An op record holds at most one of <code>seed</code>, <code>reset</code> and <code>restrict</code>.
+  An empty op record, <code>{}</code>, is an error.</li>
+<li>In the value of an operation, such as a <code>put</code>, the order of the entries is as written.
+  A <code>sort</code> holds an order too, for the keys that it names.
+  When two contributors of one layer order the same keys differently, with no authority between them, the two orders <a href="#conflicts">conflict</a>.
+  With an authority between them, the order of the higher authority wins.</li>
+<li>In a <a href="#presets">preset</a>, a <code>remove</code> means "remove if present".
+  The evaluator never warns when the <code>remove</code> matches nothing where you invoke the preset.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">An empty seed is not an empty value</p>
+<p>A bare <code>[]</code> or <code>[:]</code> is an empty seed.
+The sticky contributions of the other layers stay, so the value can still hold elements.
+The evaluator warns when elements remain.
+To empty the value in the configuration, write <code>{ reset [] }</code>, or <code>{ reset [:] }</code> for a map.</p>
+</div>
+<p>The evaluator warns in these cases, with no error:</p>
+<ul>
+<li>in a defaults rule, a <code>sort</code> that names a key that no contribution puts;</li>
+<li>in a defaults rule, a <code>remove</code> that matches nothing;</li>
+<li>an empty seed, when the value still holds elements.</li>
+</ul>
+<h2 id="deep-merge">Records and extensions merge<a class="headerlink" href="#deep-merge" title="Permanent link">&para;</a></h2>
+<p>A contribution to a record or to an extension merges with the other contributions, leaf by leaf.
+Each contributor sets some of the leaves, and the leaves of all the contributors merge.</p>
+<p>Take the root <code>Service</code>, with a <code>Resources</code> record and a <code>jvm</code> extension.
+In the configuration, you set <code>resources.cpu</code>, and append <code>-Xlog:gc</code> to <code>args</code>:</p>
+<div class="grid pair">
+<div class="language-xdls highlight"><span class="filename">service.xdls</span><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">trait</span><span class="w"> </span><span class="nc">Jvmable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span><span class="na">placeholder</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">?</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="p">}</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="k">record</span><span class="w"> </span><span class="nc">Resources</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="w">  </span><span class="na">cpu</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="w">  </span><span class="na">memory</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">512</span>
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="p">}</span>
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="k">root</span><span class="w"> </span><span class="nc">Service</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">Jvmable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="w">  </span><span class="na">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="w">    </span><span class="na">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a><span class="w">    </span><span class="na">resources</span><span class="p">:</span><span class="w"> </span><span class="nc">Resources</span>
+</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-19-15"><a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="p">}</span>
+</span><span id="__span-19-16"><a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>
+</span><span id="__span-19-17"><a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a><span class="k">extension</span><span class="w"> </span><span class="nc">jvm</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nc">Jvmable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-18"><a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a><span class="w">  </span><span class="na">jvm</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-19"><a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a><span class="w">    </span><span class="na">args</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-19-20"><a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a><span class="w">    </span><span class="na">toolchain</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">17</span>
+</span><span id="__span-19-21"><a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-19-22"><a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">service.xdl</span><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="na">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="s2">"web"</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">  </span><span class="na">resources</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">cpu</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">  </span><span class="na">jvm</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">    </span><span class="na">args</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"-Xlog:gc"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p>This example requires a host program with a <code>plugin</code> layer and a <code>settings</code> layer, such as Gradle.
+The Gradle plugin <code>com.acme.jvm</code> ships this rule in its descriptor:</p>
+<div class="language-xdl xdl-descriptor highlight"><span class="filename">com.acme.jvm.xdl (excerpt)</span><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="na">plugin</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">    </span><span class="nc">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">      </span><span class="na">resources</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">memory</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">      </span><span class="na">jvm</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">        </span><span class="na">toolchain</span><span class="w"> </span><span class="mi">21</span>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="w">        </span><span class="na">args</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"-server"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The settings file of the Gradle build holds this rule:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span><span class="nc">service</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">      </span><span class="na">jvm</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">        </span><span class="na">args</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"-Xmx4g"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The evaluator merges the values of the three sources:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of service.xdl</span><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>service (root Service)
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>  name: String = "web" (config)
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>  resources: Resources (config)
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>    cpu: Int = 2 (config)
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>    memory: Int = 1024 (plugin default for root service)
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>  jvm (extension jvm)
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>    args: [String] (composed)
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>      [0]: "-server" (com.acme.jvm, plugin)
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>      [1]: "-Xmx4g" (settings.gradle.xdl, settings)
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>      [2]: "-Xlog:gc" (config)
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>    toolchain: Int = 21 (plugin default for root service)
+</span></code></pre></div>
+<ul>
+<li>The block of a record or an extension that you write in the configuration merges into the composed default, and does not replace it.
+  Here, <code>cpu</code> comes from the configuration, and <code>memory</code> from the plugin.</li>
+<li>A list or a map inside a record or an extension composes with the <a href="#lists-maps">operations</a>, as <code>args</code> does.</li>
+<li>When the body of a rule holds the block of an extension, the extension is active.
+  See <a href="../extensions/#activation">Activation</a>.</li>
+<li>When a rule has a body for a record-typed property, the evaluator builds the record, also where you do not write it in the configuration.</li>
+<li>In a map of records, the values of one key merge leaf by leaf too.</li>
+</ul>
+<h2 id="conflicts">Conflicts<a class="headerlink" href="#conflicts" title="Permanent link">&para;</a></h2>
+<p>The evaluator composes the values cell by cell.
+A property with one value is one <em>cell</em>, and each element or key of a list or a map is a cell.
+When one key conflicts, the other keys of the map still compose.</p>
+<p>Two contributions <em>poison</em> their cell when they differ, and the evaluator cannot order them.
+The evaluator cannot order two contributions in these cases:</p>
+<ul>
+<li>they come from two contributors of one layer, with no authority between the contributors;</li>
+<li>they come from two rules of one contributor, with the same specificity.</li>
+</ul>
+<p>For example, these pairs conflict: two seeds that differ, two <code>prepend</code> operations with no order between them, and two <code>restrict</code> locks that differ.
+Equal contributions never conflict.
+Some pairs of operations commute, so they never conflict either:</p>
+<ul>
+<li>a <code>prepend</code> and an <code>append</code>, which are on opposite <a href="#lists-maps">planes</a>;</li>
+<li>a <code>remove</code>, which matches only the contributions below it;</li>
+<li>two operations on different keys of a map.</li>
+</ul>
+<p>The evaluator warns about a poisoned cell where it assembles the sources.
+It reports an error at each definition with a property whose value comes from the cell.
+Here, two rules of <code>workspace.xdl</code> have different values for <code>tags</code>:</p>
+<div class="language-xdl highlight"><span class="filename">workspace.xdl</span><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This example requires a host program that puts this file in a layer, such as <code>settings</code>, and evaluates <code>library.xdl</code> of <a href="#rules">Defaults rules</a> with it.
+The evaluator then reports:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>conflicting defaults for property 'tags' on root 'Library': root library and root library (defined at the same specificity; escape: a differentiating specificity rank)
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>conflicting defaults for property 'tags' on 'library': root library and root library (defined at the same specificity; escape: a differentiating specificity rank); set it explicitly to resolve the conflict
+</span></code></pre></div>
+<p>To remove the conflict, use one of these:</p>
+<ul>
+<li>an authority between the two contributors, or, within one contributor, a rule of another specificity;</li>
+<li>a <code>reset</code> at a higher priority, which seals below;</li>
+<li>for a list, one of the two contributions on the other plane, <code>prepend</code> or <code>append</code>;</li>
+<li>for a property with one value, a value that you write in the configuration.</li>
+</ul>
+<p>For a list or a map, the conflict stays when you write a value in the configuration, unless it is a <code>reset</code>.
+Any other value composes with the poisoned value.</p>
+<h2 id="presets">Presets<a class="headerlink" href="#presets" title="Permanent link">&para;</a></h2>
+<p>The rules of a <code>[default]</code> list are ambient, because the evaluator uses them wherever they match.
+A <em>preset</em> is a rule with a name, which the evaluator uses only where you <a href="#invoke-preset">invoke</a> it.
+A root holds presets in a <code>[String: default]</code> property, beside its <code>[default]</code> rules:</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">workspace.xdls</span><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">trait</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">  </span><span class="na">publishJavadoc</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">?</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="p">}</span>
+</span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>
+</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="k">root</span><span class="w"> </span><span class="nc">Library</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">Publishable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">  </span><span class="na">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">    </span><span class="na">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-26-8"><a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="w">    </span><span class="na">javaVersion</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+</span><span id="__span-26-9"><a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a><span class="w">    </span><span class="na">tags</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-26-10"><a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-26-11"><a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="p">}</span>
+</span><span id="__span-26-12"><a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>
+</span><span id="__span-26-13"><a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="k">root</span><span class="w"> </span><span class="nc">Workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-26-14"><a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="w">  </span><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-26-15"><a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a><span class="w">    </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-26-16"><a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a><span class="w">    </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-26-17"><a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-26-18"><a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">workspace.xdl</span><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="na">workspace</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="w">    </span><span class="nv">java17Lib</span><span class="p">:</span><span class="w"> </span><span class="nc">library</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="w">      </span><span class="na">javaVersion</span><span class="w"> </span><span class="mi">17</span>
+</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="w">      </span><span class="na">publishJavadoc</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-27-6"><a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-27-7"><a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-27-8"><a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.ZVDLCsIwEOy5XzEf4MWTEhDBm-JBEPQgPWw1ajQ2stlaRPrrYvpArZ6yO7M7s5Moip7CZASLPLXGHym1Go8YuDb9jG60c1uFiXN2HJdxzM4J5iZl4jsKI8e_VduSVQ1kdNEKS2GTHWrgFCRXmr1xmcI0E4wwrAmhg1fYNKPJOGDl23Dt-OyvtG0cik4H7PSecivVdlvW6yEFa6_lo6rwzVfyXal2Hpv3pf1ByKp-MnVCoD9owe6fQTjXNVP2wpMEsxc.bGFuZ3VhZ2UvZGVmYXVsdHMvI3ByZXNldHM">Open in playground</a></p>
+<ul>
+<li>Each entry of the map is <code>name: Head { body }</code>, with the name of the preset as its key.</li>
+<li>The key is an identifier, because you write it before a block, where you invoke the preset.
+  A string key that is not an identifier, such as <code>"my lib!"</code>, is an error.</li>
+<li>A preset has a head and a body, as an ambient rule has, with the limits of <a href="#preset-heads">Preset heads and references</a>.</li>
+</ul>
+<h3 id="invoke-preset">Invoke a preset<a class="headerlink" href="#invoke-preset" title="Permanent link">&para;</a></h3>
+<p>You invoke a preset by its name.
+Where you write the name depends on the head of the preset:</p>
+<ul>
+<li><strong>A root:</strong> at the top level, in place of the block name of the root, as <code>java17Lib { … }</code>.</li>
+<li><strong>A record:</strong> before the block of a value of the record, as <code>jvm bigMem { … }</code>.
+  The value is at a property of the record type, or at a union-typed property with the record as a branch.</li>
+<li><strong>An extension:</strong> in place of the block of the extension, as <code>fast { … }</code>.
+  You <a href="../extensions/#activation">activate</a> the extension with it.</li>
+</ul>
+<p>With <code>workspace.xdl</code> of <a href="#presets">Presets</a>, you invoke <code>java17Lib</code> at the top level of a file:</p>
+<div class="language-xdl highlight"><span class="filename">app.xdl</span><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="na">java17Lib</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="s2">"app"</span>
+</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This file holds a <code>library</code> definition, with the same schema and the same validation as a plain <code>library</code> definition.
+The evaluator uses the preset for this definition only.
+This example requires a host program that puts <code>workspace.xdl</code> in a layer, named <code>settings</code> here:</p>
+<div class="language-text xdl-effective highlight"><span class="filename">Effective definition of app.xdl</span><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>library (root Library)
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>  name: String = "app" (config)
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>  javaVersion: Int = 17 (settings preset 'java17Lib' for root library)
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>  publishJavadoc: Bool = true (settings preset 'java17Lib' for root library)
+</span></code></pre></div>
+<ul>
+<li>The effective definition of <code>java17Lib { … }</code> is a plain <code>library</code>, and the name of the preset stays only in the provenance.</li>
+<li>A preset never hides a root, a record or an extension, because the evaluator resolves the names of the schema first.</li>
+</ul>
+<p>A preset can also have a record or an extension as its head.
+In this pair, the root <code>WebApp</code> declares a <code>presets</code> property, and you invoke the two presets in the same body:</p>
+<div class="grid pair xdl-playground">
+<div class="language-xdls highlight"><span class="filename">web-app.xdls</span><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="k">trait</span><span class="w"> </span><span class="nc">HotReloadable</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="k">record</span><span class="w"> </span><span class="nc">Jvm</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="w">  </span><span class="na">heapMb</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">512</span>
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="p">}</span>
+</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>
+</span><span id="__span-30-7"><a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="k">root</span><span class="w"> </span><span class="nc">WebApp</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">HotReloadable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-30-8"><a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="w">  </span><span class="na">webApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-30-9"><a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a><span class="w">    </span><span class="na">port</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8080</span>
+</span><span id="__span-30-10"><a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a><span class="w">    </span><span class="na">jvm</span><span class="p">:</span><span class="w"> </span><span class="nc">Jvm</span><span class="p">?</span>
+</span><span id="__span-30-11"><a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a><span class="w">    </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-30-12"><a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-30-13"><a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a><span class="p">}</span>
+</span><span id="__span-30-14"><a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>
+</span><span id="__span-30-15"><a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a><span class="k">extension</span><span class="w"> </span><span class="nc">HotReloadExtension</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nc">HotReloadable</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-30-16"><a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a><span class="w">  </span><span class="na">hotReload</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-30-17"><a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a><span class="w">    </span><span class="na">reloadDelayMs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-30-18"><a id="__codelineno-30-18" name="__codelineno-30-18" href="#__codelineno-30-18"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-30-19"><a id="__codelineno-30-19" name="__codelineno-30-19" href="#__codelineno-30-19"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">web-app.xdl</span><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="na">webApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="w">    </span><span class="nv">bigMem</span><span class="p">:</span><span class="w"> </span><span class="nc">Jvm</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">heapMb</span><span class="w"> </span><span class="mi">4096</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="w">    </span><span class="nv">fast</span><span class="p">:</span><span class="w"> </span><span class="nc">hotReload</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">reloadDelayMs</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-31-6"><a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="w">  </span><span class="na">jvm</span><span class="w"> </span><span class="nc">bigMem</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-31-7"><a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="w">  </span><span class="na">fast</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-31-8"><a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p class="xdl-playground-link"><a class="btn btn-ghost btn-sm" href="../../playground/#p1.bVDLTsMwECxXX_iF-QAOBlFUIiGEBBIg5QIHDlUPDtk0Rmkc2UsLivzv1I9AK3Fbz85rPZudnLJVmvFo-IU6o2pVdSSEpXdjazxvNxgF0JIayqrAU8-4wfz8Qvg9xxjGG1V3w4Cd5vbYI-p2aRtGYDCWJ4uFXMgIfmw3RYi5TRRLjtgVWL6y1f26QE2N-ux4FfY-pNIXU--06f_iHn6hxth_WrQTkovY-LinTn2Xbmokc8BB5dwGy6iq9LqkVBZj_hFcyusr-LNIaJTb33cQdhyEuUzMlYhnZ0OMXiRtmLz4AQ.bGFuZ3VhZ2UvZGVmYXVsdHMvI2ludm9rZS1wcmVzZXQ">Open in playground</a></p>
+<ul>
+<li><code>bigMem</code> has the record <code>Jvm</code> as its head, so you write it before the block of <code>jvm</code>.</li>
+<li>At a property of a record type, a name before the block names a preset of the record, and never the record itself.
+  See <a href="../types/#records">Records</a>.</li>
+<li><code>fast</code> has the extension <code>hotReload</code> as its head.
+  With <code>fast {}</code>, you activate <code>hotReload</code> with the values of the preset.</li>
+<li>You activate an extension at most once in a body, so <code>hotReload { … }</code> beside <code>fast {}</code> is an error.</li>
+<li>In the effective definition, <code>jvm</code> holds <code>heapMb 4096</code>, and <code>hotReload</code> holds <code>reloadDelayMs 50</code>.
+  The labels of the two values name the presets, such as <code>playground preset 'fast' for extension hotReload</code>.</li>
+</ul>
+<h3 id="preset-priority">Priority of a preset<a class="headerlink" href="#preset-priority" title="Permanent link">&para;</a></h3>
+<p>Where you invoke a preset, values win in this order, from the highest to the lowest:</p>
+<ol>
+<li>A value that you write in the body of the invocation.</li>
+<li>The preset, at the layer of the file where you invoke it.</li>
+<li>The ambient defaults of the same layer, and all the defaults below it.</li>
+</ol>
+<p>The defaults of a strictly higher layer still win over the preset.</p>
+<p>The label of a value names the layer of the file where you define the preset, such as <code>settings</code> in the effective definition of <code>app.xdl</code>.
+The evaluator orders the composition by the layer of the file where you invoke the preset, and no label names that layer.
+For example, in a Gradle project file, a preset of the settings file has the priority of the <code>project</code> layer.
+The labels of its values name <code>settings</code>.</p>
+<p>For a list or a map, the operations of a preset have the priority of operations written where you invoke the preset:</p>
+<ul>
+<li>they are above every rule of the file where you invoke the preset;</li>
+<li>they are above the operations of an enclosing invocation, so the innermost invocation wins.</li>
+</ul>
+<p>A conflict in the ambient defaults stays a conflict where you invoke the preset, unless the preset holds a <code>reset</code> for the value.</p>
+<h3 id="preset-heads">Preset heads and references<a class="headerlink" href="#preset-heads" title="Permanent link">&para;</a></h3>
+<p>The head of a preset names a root, a record or an extension, because you invoke a preset at the body of one of them.
+It can also name another preset.
+These rules hold for the heads of presets, and for the presets that you invoke in a preset:</p>
+<ul>
+<li>A trait or an intersection of traits is an error as the head of a preset.</li>
+<li>When the head names another preset, the new preset <em>refines</em> it, and the other preset is its <em>base</em>.
+  A refining preset is a preset of the same root, extension or record as its base.
+  It has the leaves of its base, and its own leaves.
+  A refining preset is not a <a href="../types/#refinements">refinement type</a>.</li>
+<li>For example, <code>veryHot: hot { upTo 45 }</code> of <a href="#bundles">Bundles</a> refines <code>hot</code>.
+  In a <code>climateControl</code> body, <code>thermals veryHot {}</code> has <code>upTo 45</code> from <code>veryHot</code>, and <code>fanSpeed 3</code> from <code>hot</code>.</li>
+<li>In the body of a preset, you can invoke another preset at a value or at the block of an extension, as in a configuration.
+  Such an invocation is a <em>reference</em>, and you reuse one preset in another with it.</li>
+<li>The evaluator resolves the references once, when it composes the presets of all the sources.</li>
+<li>A cycle of references is a warning where you define the presets, and an error where you invoke a preset of the cycle.</li>
+<li>A preset cannot be the head of a defaults rule, and you cannot <a href="#rule-bodies">invoke a preset in a defaults rule</a>.</li>
+<li>A <a href="../basics/#comments">doc comment</a> before an entry is the documentation of the preset.
+  The <a href="../../tools/xdl-lsp/">language server</a> shows it in completion and in hover.</li>
+</ul>
+<p>For the trait <code>Publishable</code> as the head of a preset, the error is:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>a preset head must name a root, extension, or record; 'Publishable' is a trait
+</span></code></pre></div>
+<p>For the preset <code>hot</code> as the head of a defaults rule, the error is:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>preset 'hot' cannot head a defaults rule; a defaults rule names a root, extension, record or trait, and only another preset can refine a preset
+</span></code></pre></div>
+<h3 id="bundles">Bundles<a class="headerlink" href="#bundles" title="Permanent link">&para;</a></h3>
+<p>A preset with invocations of other presets in its body is a <em>bundle</em>.
+In the examples of this section, the schema is <code>climate.xdls</code>, and the presets are in <code>presets.xdl</code>, a file of the root <code>ClimateControl</code>:</p>
+<div class="grid pair">
+<div class="language-xdls highlight"><span class="filename">climate.xdls</span><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="k">root</span><span class="w"> </span><span class="nc">ClimateControl</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="w">  </span><span class="na">climateControl</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="w">    </span><span class="na">thermals</span><span class="p">:</span><span class="w"> </span><span class="nc">Thermals</span><span class="p">?</span>
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="w">    </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="p">}</span>
+</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>
+</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="k">type</span><span class="w"> </span><span class="nc">Thermals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Heating</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="nc">Cooling</span>
+</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>
+</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="k">record</span><span class="w"> </span><span class="nc">Heating</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="w">  </span><span class="na">upTo</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span>
+</span><span id="__span-34-12"><a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="w">  </span><span class="na">fanSpeed</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">?</span>
+</span><span id="__span-34-13"><a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="w">  </span><span class="na">overshoot</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">?</span>
+</span><span id="__span-34-14"><a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a><span class="p">}</span>
+</span><span id="__span-34-15"><a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>
+</span><span id="__span-34-16"><a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a><span class="k">record</span><span class="w"> </span><span class="nc">Cooling</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-34-17"><a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a><span class="w">  </span><span class="na">downTo</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span>
+</span><span id="__span-34-18"><a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl highlight"><span class="filename">presets.xdl</span><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="na">climateControl</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="w">    </span><span class="nv">hot</span><span class="p">:</span><span class="w"> </span><span class="nc">Heating</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="w">      </span><span class="na">upTo</span><span class="w"> </span><span class="mi">30</span>
+</span><span id="__span-35-5"><a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">      </span><span class="na">fanSpeed</span><span class="w"> </span><span class="mi">3</span>
+</span><span id="__span-35-6"><a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-7"><a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="w">    </span><span class="c1">// refines hot</span>
+</span><span id="__span-35-8"><a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="w">    </span><span class="nv">veryHot</span><span class="p">:</span><span class="w"> </span><span class="nc">hot</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-9"><a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a><span class="w">      </span><span class="na">upTo</span><span class="w"> </span><span class="mi">45</span>
+</span><span id="__span-35-10"><a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-11"><a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a><span class="w">    </span><span class="nv">mild</span><span class="p">:</span><span class="w"> </span><span class="nc">Heating</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-12"><a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a><span class="w">      </span><span class="na">upTo</span><span class="w"> </span><span class="mi">20</span>
+</span><span id="__span-35-13"><a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-14"><a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a><span class="w">    </span><span class="nv">warm</span><span class="p">:</span><span class="w"> </span><span class="nc">Heating</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-15"><a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a><span class="w">      </span><span class="na">upTo</span><span class="w"> </span><span class="mi">25</span>
+</span><span id="__span-35-16"><a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-17"><a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a><span class="w">    </span><span class="nv">relaxedHot</span><span class="p">:</span><span class="w"> </span><span class="nc">climateControl</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-18"><a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a><span class="w">      </span><span class="na">thermals</span><span class="w"> </span><span class="nc">hot</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">overshoot</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-35-19"><a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-20"><a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a><span class="w">    </span><span class="c1">// relaxedHot, with warm instead of hot</span>
+</span><span id="__span-35-21"><a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a><span class="w">    </span><span class="nv">relaxedWarm</span><span class="p">:</span><span class="w"> </span><span class="nc">relaxedHot</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-35-22"><a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a><span class="w">      </span><span class="na">thermals</span><span class="w"> </span><span class="nc">warm</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-35-23"><a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-35-24"><a id="__codelineno-35-24" name="__codelineno-35-24" href="#__codelineno-35-24"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-35-25"><a id="__codelineno-35-25" name="__codelineno-35-25" href="#__codelineno-35-25"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<ul>
+<li><code>relaxedHot</code> is a bundle, because its body has an invocation of <code>hot</code> at <code>thermals</code>, a union-typed property.</li>
+<li><code>veryHot</code> refines <code>hot</code>, and <code>relaxedWarm</code> refines <code>relaxedHot</code>, with <code>warm</code> in place of <code>hot</code>.</li>
+</ul>
+<p>These examples require a host program that puts <code>presets.xdl</code> in a layer, such as <code>settings</code>.
+Each example is a second file of the host program, such as <code>home.xdl</code>, with a preset at its top level.</p>
+<p>The evaluator applies a preset once at each position:</p>
+<ul>
+<li><strong>An invocation of a preset that is already applied composes.</strong>
+  When you invoke the preset again at its position, only the body of the invocation counts.
+  The values of the bundle on top of the preset stay.
+  <code>relaxedHot { thermals hot {} }</code> still has <code>upTo 30</code>, <code>fanSpeed 3</code> and <code>overshoot 2</code>.
+  The base of a refining preset counts as applied too.
+  Where <code>veryHot</code> is applied and you invoke <code>hot</code> again, <code>upTo 45</code> stays.
+  The evaluator also warns, because <code>veryHot</code> is more specific than <code>hot</code>.</li>
+<li><strong>An invocation of another preset composes on top.</strong>
+  The first preset stays applied.
+  Where the new preset has a value for a property, its value wins, and every other value stays.
+  <code>relaxedHot { thermals mild {} }</code> has <code>upTo 20</code> from <code>mild</code>, and still has <code>fanSpeed 3</code> from <code>hot</code> and <code>overshoot 2</code> from <code>relaxedHot</code>.</li>
+<li><strong>Name the most specific preset that is applied.</strong>
+  When you name a position less specifically than the preset applied there, the evaluator warns.
+  The preset stays applied, but your text does not name it.
+  The evaluator does not warn when you invoke the most specific preset again, or write a plain block, such as <code>thermals { fanSpeed 1 }</code>.</li>
+</ul>
+<p>For <code>relaxedHot { thermals Heating { fanSpeed 1 } }</code>, the warning is:</p>
+<div class="language-text xdl-message highlight"><span class="filename">Diagnostics</span><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>preset 'hot' is still applied here by preset 'relaxedHot'; use 'hot { … }' instead of 'Heating { … }' to avoid confusion
+</span></code></pre></div>
+<p>In the presets of one contributor, a value can come from three sources.
+From the highest to the lowest, they are the preset itself, a preset invoked in its body, and its base.
+In a refining preset, you can replace a preset invoked in its base with another preset at the same position.
+<code>relaxedWarm {}</code> has <code>upTo 25</code> from <code>warm</code>, and still has <code>fanSpeed 3</code> from <code>hot</code> and <code>overshoot 2</code> from <code>relaxedHot</code>.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+  
+  
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../packages/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Packages and doc references">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Packages and doc references
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../evaluation/" class="md-footer__link md-footer__link--next" aria-label="Next: Effective definition and diagnostics">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Effective definition and diagnostics
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright xdl-footer">
+  <div class="xdl-footer__row">
+    <a class="xdl-footer__logo" href="https://gradle.org" aria-label="Gradle">
+      <img src="../../assets/brand/gradle-logo-light.svg" alt="Gradle" height="26">
+    </a>
+    <nav class="xdl-footer__links" aria-label="Footer">
+      <a href="https://github.com/gradle/xdl">GitHub</a>
+      <a href="https://gradle.org/slack-invite">Slack</a>
+      <a href="https://gradle.org/privacy/">Privacy</a>
+      <a href="https://gradle.org/terms/">Terms</a>
+    </nav>
+  </div>
+  <p class="xdl-footer__legal">
+    XDL is a Gradle project. &copy; 2026 Gradle, Inc. The content of this site is licensed under the
+    <a href="https://github.com/gradle/declarative-gradle/blob/main/LICENSE">Apache License 2.0</a>.
+    Gradle&reg;, Develocity&reg;, Build Scan&reg;, and the Gradlephant logo are registered trademarks of Gradle, Inc.
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "navigation.indexes", "navigation.footer", "navigation.top", "navigation.path", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/js/tab-links.js"></script>
+      
+    
+  </body>
+</html>
