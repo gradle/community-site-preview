@@ -2537,7 +2537,8 @@ The full order is in <a href="../../xdl-lsp/#find-the-language-server">How edito
 To run another server, such as a server that you built from gradle/xdl, name its program in Settings | Advanced Settings | XDL | <em>Language server program</em>.</p>
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <p>For a description of each feature, see <a href="../features/">Editor features</a>.
-In the IDE, you use the features in this way, with the default keys of macOS:</p>
+In the IDE, you use the features in this way.
+Each shortcut is the default of macOS first, then the default of Windows and Linux:</p>
 <table>
 <thead>
 <tr>
@@ -2552,43 +2553,43 @@ In the IDE, you use the features in this way, with the default keys of macOS:</p
 </tr>
 <tr>
 <td>Completion</td>
-<td>The IDE offers it as you type. To open it, use <em>Basic</em> (<code>Ctrl+Space</code>).</td>
+<td>The IDE offers it as you type. To open it, use <em>Basic</em> (<code>⌃Space</code> / <code>Ctrl+Space</code>).</td>
 </tr>
 <tr>
 <td>Hover</td>
-<td>Hover with the mouse, or <em>Quick Documentation</em> (<code>F1</code>).</td>
+<td>Hover with the mouse, or <em>Quick Documentation</em> (<code>F1</code> / <code>Ctrl+Q</code>).</td>
 </tr>
 <tr>
 <td>Go to definition</td>
-<td><em>Go to Declaration or Usages</em> (<code>Cmd+B</code>), or <code>Cmd</code>+click.</td>
+<td><em>Go to Declaration or Usages</em> (<code>⌘B</code> / <code>Ctrl+B</code>), or <code>⌘</code>+click / <code>Ctrl</code>+click.</td>
 </tr>
 <tr>
 <td>Find references</td>
-<td><em>Find Usages</em> (<code>Option+F7</code>).</td>
+<td><em>Find Usages</em> (<code>⌥F7</code> / <code>Alt+F7</code>).</td>
 </tr>
 <tr>
 <td>Rename</td>
-<td><em>Rename</em> (<code>Shift+F6</code>), in a dialog of LSP4IJ.</td>
+<td><em>Rename</em> (<code>⇧F6</code> / <code>Shift+F6</code>), in a dialog of LSP4IJ.</td>
 </tr>
 <tr>
 <td>The outline</td>
-<td><em>File Structure</em> (<code>Cmd+F12</code>), or the breadcrumbs.</td>
+<td><em>File Structure</em> (<code>⌘F12</code> / <code>Ctrl+F12</code>), or the breadcrumbs.</td>
 </tr>
 <tr>
 <td>Formatting</td>
-<td><em>Reformat Code</em> (<code>Option+Cmd+L</code>).</td>
+<td><em>Reformat Code</em> (<code>⌥⌘L</code> / <code>Ctrl+Alt+L</code>).</td>
 </tr>
 <tr>
 <td>Workspace symbols</td>
-<td><em>Go to Symbol</em> (<code>Option+Cmd+O</code>).</td>
+<td><em>Go to Symbol</em> (<code>⌥⌘O</code> / <code>Ctrl+Alt+Shift+N</code>).</td>
 </tr>
 <tr>
 <td>Type hierarchy</td>
-<td><em>Type Hierarchy</em> (<code>Ctrl+H</code>), in a schema.</td>
+<td><em>Type Hierarchy</em> (<code>⌃H</code> / <code>Ctrl+H</code>), in a schema.</td>
 </tr>
 <tr>
 <td>Folding</td>
-<td>The arrows in the gutter, or <em>Collapse All</em> (<code>Shift+Cmd+-</code>) and <em>Expand All</em> (<code>Shift+Cmd+=</code>).</td>
+<td>The arrows in the gutter, or <em>Collapse All</em> (<code>⇧⌘-</code> / <code>Ctrl+Shift+-</code>) and <em>Expand All</em> (<code>⇧⌘=</code> / <code>Ctrl+Shift+=</code>).</td>
 </tr>
 <tr>
 <td>Indent as you type</td>
@@ -2596,7 +2597,7 @@ In the IDE, you use the features in this way, with the default keys of macOS:</p
 </tr>
 <tr>
 <td>Code actions</td>
-<td><em>Show Context Actions</em> (<code>Option+Enter</code>), or the light bulb.</td>
+<td><em>Show Context Actions</em> (<code>⌥↩</code> / <code>Alt+Enter</code>), or the light bulb.</td>
 </tr>
 <tr>
 <td>Code lenses</td>
@@ -2635,7 +2636,7 @@ To show the Visual editor, choose Tools | XDL | <em>Open in Visual Editor</em> (
   An entry of the <code>reactions</code> list of a <a href="../../../gradle/plugins/#the-descriptor">plugin descriptor</a> is such a value.
   This completion requires the language server of a Gradle installation, and the Java plugin of the IDE.</li>
 <li><strong>Completion on <code>:</code>:</strong> when you type <code>:</code> where a symbol starts, such as after a property name, the IDE opens the completion at once.</li>
-<li><strong>Comments:</strong> with <em>Comment with Line Comment</em> (<code>Cmd+/</code> or <code>Ctrl+/</code>), the IDE adds or removes <code>//</code> on the selected lines.
+<li><strong>Comments:</strong> with <em>Comment with Line Comment</em> (<code>⌘/</code> on macOS, <code>Ctrl+/</code> on Windows and Linux), the IDE adds or removes <code>//</code> on the selected lines.
   When you press Enter in a <code>//</code> comment, the IDE continues the comment.</li>
 </ul>
 <h2 id="options">Initialization options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
