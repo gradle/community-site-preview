@@ -116,7 +116,7 @@ plugin {
 }
 ```
 
-The effects of this declaration are in [Plugin descriptor](../plugins/index.md#the-descriptor).
+For the effects of this declaration, see [Plugin descriptor](../plugins/index.md#the-descriptor).
 When a [build author](../../glossary/index.md#build-author) applies your plugin, Gradle then applies the other plugin too.
 In each project, the [reactions](../plugins/index.md#reactions) of the other plugin run before yours, unless the two plugins are in a cycle of dependencies.
 

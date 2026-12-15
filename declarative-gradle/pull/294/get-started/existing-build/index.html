@@ -2896,7 +2896,7 @@ In the settings file, the defaults rule holds the group and the Java release of 
 <p>In the project file of <code>lib</code>, you invoke the preset in place of the block of the root:</p>
 <div class="language-xdl xdl-project highlight"><span class="filename">lib/build.gradle.xdl</span><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="na">strict</span><span class="w"> </span><span class="p">{}</span>
 </span></code></pre></div>
-<p><code>build-logic</code> then holds only declarative plugins, so you write its build files in XDL, with the <code>declarativePlugins</code> root, as in <a href="../../gradle/plugins/#build-setup">Build of the plugin project</a>.
+<p><code>build-logic</code> then holds only declarative plugins, so you write its build files in XDL, with the <code>declarativePlugins</code> root of a <a href="../../gradle/plugins/#build-setup">plugin project</a>.
 Run the application again:</p>
 <div class="language-bash highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>./gradlew<span class="w"> </span>-q<span class="w"> </span>:app:run
 </span></code></pre></div>

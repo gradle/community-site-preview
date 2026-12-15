@@ -2744,7 +2744,7 @@ It is a file of the greeting sample, which is a complete build.</p>
 <li><code>id</code> is required.</li>
 <li><code>version</code> is optional.
   Leave it out for a plugin from an included build, or for a plugin that ships in the distribution, such as <code>declarative-plugins</code>.
-  You declare <code>declarative-plugins</code> with no version in the settings file of a plugin project, as in <a href="../plugins/#build-setup">Build of the plugin project</a>.
+  In the settings file of a <a href="../plugins/#build-setup">plugin project</a>, you declare <code>declarative-plugins</code> with no version.
   A plugin that ships in the distribution contributes its schema only when you apply it in the settings file.</li>
 <li><code>apply</code> is <code>true</code> by default.
   With <code>apply false</code>, the plugin is on the classpath, but Gradle does not apply it.</li>

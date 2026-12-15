@@ -1134,7 +1134,7 @@ In the project file of `lib`, you invoke the preset in place of the block of the
 strict {}
 ```
 
-`build-logic` then holds only declarative plugins, so you write its build files in XDL, with the `declarativePlugins` root, as in [Build of the plugin project](gradle/plugins/index.md#build-setup).
+`build-logic` then holds only declarative plugins, so you write its build files in XDL, with the `declarativePlugins` root of a [plugin project](gradle/plugins/index.md#build-setup).
 Run the application again:
 
 ```bash title="Terminal"
@@ -3694,7 +3694,7 @@ In `pluginManagement`, you declare where the plugins of the settings come from.
 - `id` is required.
 - `version` is optional.
   Leave it out for a plugin from an included build, or for a plugin that ships in the distribution, such as `declarative-plugins`.
-  You declare `declarative-plugins` with no version in the settings file of a plugin project, as in [Build of the plugin project](gradle/plugins/index.md#build-setup).
+  In the settings file of a [plugin project](gradle/plugins/index.md#build-setup), you declare `declarative-plugins` with no version.
   A plugin that ships in the distribution contributes its schema only when you apply it in the settings file.
 - `apply` is `true` by default.
   With `apply false`, the plugin is on the classpath, but Gradle does not apply it.
@@ -5168,7 +5168,7 @@ plugin {
 }
 ```
 
-The effects of this declaration are in [Plugin descriptor](gradle/plugins/index.md#the-descriptor).
+For the effects of this declaration, see [Plugin descriptor](gradle/plugins/index.md#the-descriptor).
 When a [build author](glossary/index.md#build-author) applies your plugin, Gradle then applies the other plugin too.
 In each project, the [reactions](gradle/plugins/index.md#reactions) of the other plugin run before yours, unless the two plugins are in a cycle of dependencies.
 
@@ -7737,7 +7737,7 @@ The evaluator orders them by their *specificity*:
 - Between two rules whose paths have the same length, the more specific head wins.
   From the least specific to the most specific, the heads are a trait, an intersection of traits, a record or an extension, and a root.
 
-In the pair of [Body of a rule](language/defaults/index.md#rule-bodies), the path of `service { dep { … } }` names `dep`, and `Dep { … }` has an empty path.
+In `deps.xdl`, the path of `service { dep { … } }` names `dep`, and `Dep { … }` has an empty path ([Body of a rule](language/defaults/index.md#rule-bodies)).
 At `dep.version`, the `service` rule wins.
 
 The evaluator never orders the rules of two contributors by specificity.

@@ -2851,7 +2851,7 @@ The evaluator orders them by their <em>specificity</em>:</p>
 <li>Between two rules whose paths have the same length, the more specific head wins.
   From the least specific to the most specific, the heads are a trait, an intersection of traits, a record or an extension, and a root.</li>
 </ul>
-<p>In the pair of <a href="#rule-bodies">Body of a rule</a>, the path of <code>service { dep { … } }</code> names <code>dep</code>, and <code>Dep { … }</code> has an empty path.
+<p>In <code>deps.xdl</code>, the path of <code>service { dep { … } }</code> names <code>dep</code>, and <code>Dep { … }</code> has an empty path (<a href="#rule-bodies">Body of a rule</a>).
 At <code>dep.version</code>, the <code>service</code> rule wins.</p>
 <p>The evaluator never orders the rules of two contributors by specificity.
 It orders them by their <a href="#layers">layers</a> and their authority, or they <a href="#conflicts">conflict</a>.</p>

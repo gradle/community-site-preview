@@ -239,7 +239,7 @@ The evaluator orders them by their *specificity*:
 - Between two rules whose paths have the same length, the more specific head wins.
   From the least specific to the most specific, the heads are a trait, an intersection of traits, a record or an extension, and a root.
 
-In the pair of [Body of a rule](#rule-bodies), the path of `service { dep { … } }` names `dep`, and `Dep { … }` has an empty path.
+In `deps.xdl`, the path of `service { dep { … } }` names `dep`, and `Dep { … }` has an empty path ([Body of a rule](#rule-bodies)).
 At `dep.version`, the `service` rule wins.
 
 The evaluator never orders the rules of two contributors by specificity.

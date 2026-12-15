@@ -156,7 +156,7 @@ In `pluginManagement`, you declare where the plugins of the settings come from.
 - `id` is required.
 - `version` is optional.
   Leave it out for a plugin from an included build, or for a plugin that ships in the distribution, such as `declarative-plugins`.
-  You declare `declarative-plugins` with no version in the settings file of a plugin project, as in [Build of the plugin project](../plugins/index.md#build-setup).
+  In the settings file of a [plugin project](../plugins/index.md#build-setup), you declare `declarative-plugins` with no version.
   A plugin that ships in the distribution contributes its schema only when you apply it in the settings file.
 - `apply` is `true` by default.
   With `apply false`, the plugin is on the classpath, but Gradle does not apply it.

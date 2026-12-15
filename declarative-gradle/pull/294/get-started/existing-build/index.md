@@ -507,7 +507,7 @@ In the project file of `lib`, you invoke the preset in place of the block of the
 strict {}
 ```
 
-`build-logic` then holds only declarative plugins, so you write its build files in XDL, with the `declarativePlugins` root, as in [Build of the plugin project](../../gradle/plugins/index.md#build-setup).
+`build-logic` then holds only declarative plugins, so you write its build files in XDL, with the `declarativePlugins` root of a [plugin project](../../gradle/plugins/index.md#build-setup).
 Run the application again:
 
 ```bash title="Terminal"
