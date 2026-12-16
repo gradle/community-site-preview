@@ -1,0 +1,3204 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How to run xdl-gradle-sync, which writes the schema manifest for the language server and installs the agent skills, when to run it again, and how to trace a validation problem.">
+      
+      
+      
+        <link rel="canonical" href="https://declarative.gradle.org/tools/xdl-gradle-sync/">
+      
+      
+        <link rel="prev" href="../xdl-fmt/">
+      
+      
+        <link rel="next" href="../xdl-lsp/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>xdl-gradle-sync - Declarative Gradle with XDL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Lato";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/xdl.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+    
+    
+  
+  
+    
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Declarative Gradle with XDL">
+    <meta property="og:title" content="xdl-gradle-sync">
+    <meta property="og:description" content="How to run xdl-gradle-sync, which writes the schema manifest for the language server and installs the agent skills, when to run it again, and how to trace a validation problem.">
+    
+      <meta property="og:url" content="https://declarative.gradle.org/tools/xdl-gradle-sync/">
+    
+    <meta property="og:image" content="https://declarative.gradle.org/assets/brand/social-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Declarative Gradle with XDL: understandable builds for people and agents">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@gradle">
+  
+  
+    <link rel="alternate" type="text/markdown" href="index.md">
+  
+  <link rel="describedby" href="../../llms.txt">
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#xdl-gradle-sync" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-header__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Declarative Gradle with XDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              xdl-gradle-sync
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+  <div class="xdl-ribbon"><span>Experimental</span></div>
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/new-builds/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../distribution/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../gradle/integration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Documentation
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../playground/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Playground
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../resources/status/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-nav__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    Declarative Gradle with XDL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/new-builds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create new builds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/sample-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explore a sample build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/existing-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate an existing build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start with a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools in the distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2">
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editors
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editors
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editors/features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editors/intellij/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IntelliJ IDEA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editors/vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editors/neovim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neovim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editors/emacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emacs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Programs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Programs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdl-fmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-fmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-gradle-sync
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-gradle-sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Usage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find-the-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find the program
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-your-first-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run your first sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-sync-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a sync writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-your-files-after-a-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check your files after a sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-re-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to re-sync
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspecting-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspecting state: show and gc
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspecting state: show and gc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#show-what-the-sync-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        show: what the sync found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gc-delete-older-generations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gc: delete older generations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the agent skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#order-of-diagnosis-for-a-root-that-is-not-valid-or-an-unknown-property" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order of diagnosis for a root that is not valid or an unknown property
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#did-the-language-server-reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Did the language server reload?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#skipped-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skipped builds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version skew
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#show-with-no-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        show with no manifest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exit-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exit codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdl-lsp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xdl-lsp-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp-client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gradle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gradle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How XDL works in Gradle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/builds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configure a Gradle build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write declarative plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterns for plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/other-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work with other plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gradle/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types and values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traits and extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages and doc references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defaults and presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effective definition and diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/dcl-prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DCL prototype
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Usage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find-the-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find the program
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-your-first-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run your first sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-sync-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a sync writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-your-files-after-a-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check your files after a sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-re-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to re-sync
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspecting-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspecting state: show and gc
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspecting state: show and gc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#show-what-the-sync-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        show: what the sync found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gc-delete-older-generations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gc: delete older generations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the agent skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#order-of-diagnosis-for-a-root-that-is-not-valid-or-an-unknown-property" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order of diagnosis for a root that is not valid or an unknown property
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#did-the-language-server-reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Did the language server reload?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#skipped-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skipped builds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version skew
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#show-with-no-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        show with no manifest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exit-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exit codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../distribution/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Tools
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../xdl-fmt/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Programs
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  <p class="xdl-gradle-version">Gradle 9.10.0-milestone-2</p>
+
+  
+                  
+
+
+  
+  
+
+
+<h1 id="xdl-gradle-sync">xdl-gradle-sync<a class="headerlink" href="#xdl-gradle-sync" title="Permanent link">¶</a></h1>
+<p><code>xdl-gradle-sync</code> configures your build once, through the Tooling API, and writes the schema manifest that the XDL language server reads.
+On this page, you learn how to run it, when to run it again, and how to find the cause of a validation problem.</p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">¶</a></h2>
+<p>The schemas of a <code>settings.gradle.xdl</code> or a <code>build.gradle.xdl</code> file depend on your build.
+They are the <a href="../../gradle/builds/#settings-structure">bootstrap schema</a> of Gradle and the schemas of each plugin of the build, composed across the included builds.
+A separate tool, <code>xdl-gradle-sync</code>, computes these schemas, and writes them for the language server, <code>xdl-lsp</code>, because the server does not run Gradle.
+The server then validates these files against the schemas that Gradle uses, in an <a href="../xdl-lsp/">editor connected to it</a>.</p>
+<p><code>xdl-gradle-sync</code> configures your Gradle build once, with the Tooling API, and finds its <em>schema universes</em>, the sets of schemas that groups of files resolve against.
+It writes them as JSON files, named after their content, with a manifest, under <code>&lt;build-dir&gt;/.gradle/xdl/</code>.
+The server watches that manifest, and resolves <code>.gradle.xdl</code> files against it.
+Without a manifest, the server resolves them against the <code>.xdls</code> files of the workspace, without the bootstrap schema or the schemas of binary plugins.</p>
+<p>Three points to know before the details:</p>
+<ul>
+<li><strong>You or your coding agent run it.</strong>
+  An agent with the <a href="../agents/skills/#runs">agent skills</a> runs it before the first validation, and after a change to the schemas of the build.
+  The editor, the language server and Gradle do not run it.
+  The <code>.gradle.xdl</code> support in Gradle itself does not depend on the language server.</li>
+<li><strong>No restart after a sync.</strong>
+  After a sync, the running server reads the new manifest, with no restart and no editor command.</li>
+<li><strong>A sync is not a build.</strong>
+  Gradle evaluates the settings files, and configures the projects.
+  It runs only the tasks that build the plugins of included builds and of <code>buildSrc</code>, because it must compile a plugin to apply it.
+  Then the sync writes the schema manifest.
+  To check a file after it, use <code>xdl-lsp-client validate</code>, which runs no Gradle.
+  See <a href="../../gradle/builds/#validate">Validate without running Gradle</a>.</li>
+</ul>
+<p>On the test build of <a href="../../gradle/performance/#ide-sync">Performance</a>, with 8,190 projects, a sync takes 18.4 s on a fresh checkout.
+With a warm Gradle daemon, it takes 6.1 s.</p>
+<p>With its <code>skills</code> command, <code>xdl-gradle-sync</code> also installs the <a href="../agents/skills/">agent skills</a> of the distribution into a build.
+It runs no Gradle, and does not read or write the schema manifest.
+See <a href="#install-skills">Install the agent skills</a>.</p>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">¶</a></h2>
+<h3 id="find-the-program">Find the program<a class="headerlink" href="#find-the-program" title="Permanent link">¶</a></h3>
+<p><code>xdl-gradle-sync</code> ships in the Gradle distribution, with the other <a href="../distribution/">XDL tools</a>.
+The build must use a <a href="../../get-started/existing-build/#wrapper">Gradle version that includes XDL</a>.
+From the root of the build, add the tools of its Gradle installation to your <code>PATH</code>, and run the sync:</p>
+<div class="language-bash highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>./gradlew<span class="w"> </span>--quiet<span class="w"> </span>--print-tools-path<span class="k">)</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>xdl-gradle-sync<span class="w"> </span>sync<span class="w"> </span>.
+</span></code></pre></div>
+<p>By default, the sync configures the build with the Gradle installation that holds <code>xdl-gradle-sync</code>, so the sync and the build use the same Gradle.
+In the examples below, <code>xdl-gradle-sync</code> has no path.</p>
+<h3 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">¶</a></h3>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>xdl-gradle-sync<span class="w"> </span>sync<span class="w">   </span>&lt;build-dir&gt;<span class="w">   </span><span class="o">[</span>--gradle-installation<span class="w"> </span>&lt;dir&gt;<span class="o">]</span><span class="w">  </span><span class="c1"># discover + write universes</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>xdl-gradle-sync<span class="w"> </span>skills<span class="w"> </span>&lt;project-dir&gt;<span class="w"> </span><span class="o">[</span>--gradle-installation<span class="w"> </span>&lt;dir&gt;<span class="o">]</span><span class="w">  </span><span class="c1"># install the agent skills</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>xdl-gradle-sync<span class="w"> </span>show<span class="w">   </span>&lt;build-dir&gt;<span class="w">   </span><span class="o">[</span>--format<span class="w"> </span>tree<span class="p">|</span>html<span class="o">]</span><span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>&lt;file&gt;<span class="o">]</span><span class="w">  </span><span class="c1"># render the discovered universes</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>xdl-gradle-sync<span class="w"> </span>gc<span class="w">     </span>&lt;build-dir&gt;<span class="w">   </span><span class="o">[</span>--keep<span class="w"> </span>N<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span><span class="w">         </span><span class="c1"># prune stale generations</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>xdl-gradle-sync<span class="w"> </span><span class="nb">help</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Options</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sync &lt;build-dir&gt;</code></td>
+<td><code>--gradle-installation &lt;dir&gt;</code></td>
+<td>Configures the build through the Tooling API, and writes the universes and a new generation of the manifest. With its only option, <code>--gradle-installation</code>, the sync configures the build with another Gradle installation. By default, the sync uses the Gradle installation that holds it.</td>
+</tr>
+<tr>
+<td><code>skills &lt;project-dir&gt;</code></td>
+<td><code>--gradle-installation &lt;dir&gt;</code></td>
+<td>Installs the agent skills of the distribution into the build. It copies them into <code>&lt;project-dir&gt;/.agents/skills</code>, and links each from <code>&lt;project-dir&gt;/.claude/skills</code> with a relative symbolic link. It runs no Gradle. With <code>--gradle-installation</code>, it takes the skills from another Gradle installation. By default, it takes them from the installation that holds it, so they match the wrapper of the build. See <a href="#install-skills">Install the agent skills</a>.</td>
+</tr>
+<tr>
+<td><code>show &lt;build-dir&gt;</code></td>
+<td><code>--format tree</code> or <code>--format html</code>, and <code>-o</code> or <code>--output &lt;file&gt;</code> for the HTML page</td>
+<td>Shows what the last sync found. By default, it prints a text tree on standard output. It only reads files, and runs no Gradle.</td>
+</tr>
+<tr>
+<td><code>gc &lt;build-dir&gt;</code></td>
+<td><code>--keep &lt;N&gt;</code>, 1 by default and at least 1, and <code>-n</code> or <code>--dry-run</code></td>
+<td>Deletes the generations of older syncs. It only works on files, and runs no Gradle.</td>
+</tr>
+<tr>
+<td><code>help</code>, also <code>-h</code> or <code>--help</code></td>
+<td>None.</td>
+<td>Prints the usage.</td>
+</tr>
+</tbody>
+</table>
+<p>An unknown command or option is a usage error, with exit code 2.
+The program accepts only the commands and options of the table.</p>
+<h3 id="run-your-first-sync">Run your first sync<a class="headerlink" href="#run-your-first-sync" title="Permanent link">¶</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">Sync the root of the build</p>
+<p>Give the folder that contains <code>settings.gradle.xdl</code>, not the folder of a subproject, which contains a <code>build.gradle.xdl</code>.
+One sync at the root covers the root build, the builds that it includes and its <code>buildSrc</code>, except the <a href="#skipped-builds">skipped builds</a>.</p>
+</div>
+<p>From the root of the build, run:</p>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>xdl-gradle-sync<span class="w"> </span>sync<span class="w"> </span>.
+</span></code></pre></div>
+<p>While the sync runs, it prints the output of Gradle on standard error.
+The sync prints its result on standard output, as one line:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>wrote ./.gradle/xdl/lsp/multiverse-v1.manifest (3 universes across 2 builds, 1 schema projects)
+</span></code></pre></div>
+<p>When the sync cannot model one of the builds, it adds this text at the end of the parentheses: <code>; 1 build(s) skipped — could not be modelled</code>.
+The sync goes on with the other builds.
+See <a href="#skipped-builds">Skipped builds</a>.</p>
+<h3 id="what-a-sync-writes">What a sync writes<a class="headerlink" href="#what-a-sync-writes" title="Permanent link">¶</a></h3>
+<p>The sync writes all its files under <code>&lt;build-dir&gt;/.gradle/xdl/</code>:</p>
+<div class="language-text xdl-file-tree highlight"><span class="filename">File tree</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>&lt;build-dir&gt;/.gradle/xdl/
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  universes/&lt;sha256[:16]&gt;.json     one universe per file, content-addressed, deduped
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  lsp/multiverse-v&lt;N&gt;.manifest     one generation; text, one content-address per line
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  bootstrap/&lt;documentName&gt;         materialized shipped bootstrap schema, referenced by path
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  derived/&lt;documentName&gt;           materialized text-carried member (extracted from a binary jar)
+</span></code></pre></div>
+<p>This layout has useful properties:</p>
+<ul>
+<li>A sync writes the manifest last, in one step, so the language server never reads a partly written generation.
+  The sync writes it at each run, also when no universe changed, so that the server loads it after each sync.</li>
+<li><code>&lt;N&gt;</code> is a count of the syncs.
+  Only the latest generation is current, and the older generations stay on disk until <code>gc</code> deletes them.
+  Nothing deletes them automatically.</li>
+<li>The sync names a universe file after a hash of its content, so a universe with the same content keeps the same file name.
+  After a sync that finds nothing new, the server loads the new manifest, and rebuilds no universe.</li>
+<li>The universe files hold absolute paths, so you sync again after you move or rename the build.</li>
+</ul>
+<h3 id="check-your-files-after-a-sync">Check your files after a sync<a class="headerlink" href="#check-your-files-after-a-sync" title="Permanent link">¶</a></h3>
+<p>To check your files, run a sync, then <a href="../xdl-lsp-client/#validate"><code>xdl-lsp-client validate</code></a> on the files that you changed.
+Only the sync runs Gradle.
+The two commands are in <a href="../../gradle/builds/#validate">Validate without running Gradle</a>.
+<code>validate</code> returns diagnostics in milliseconds, so use it to check your files.
+<code>./gradlew build</code> is a full build, for when you need to run the build.
+The sync requires Gradle, but you do not have to run a full build to check a file.
+The language server also uses the same manifest for the <a href="../xdl-lsp-client/#exports">exports of the evaluator</a>, such as the effective values and their provenance.
+For the provenance of a value in a Gradle build, see <a href="../../gradle/builds/#provenance">Configure a Gradle build</a>.</p>
+<h2 id="when-to-re-sync">When to re-sync<a class="headerlink" href="#when-to-re-sync" title="Permanent link">¶</a></h2>
+<p>The manifest is a snapshot of the schemas that Gradle composes for your build.
+It becomes stale only when that composition changes, so run <code>sync</code> again in these three cases:</p>
+<ol>
+<li><strong>Before the first validation</strong> of a <code>.gradle.xdl</code> file in a build.
+   Without a manifest, the language server has no bootstrap schema, and reports <code>'settings' is not a valid root</code> for the settings file.</li>
+<li><strong>After a change of what Gradle resolves for the build.</strong>
+   This is a change of <code>pluginManagement</code>, <code>plugins</code> or <code>include</code> in <code>settings.gradle.xdl</code>, or of the dependencies of a plugin project.
+   A change of a value in the settings file requires no new sync.</li>
+<li><strong>After a change of the <code>plugins [ … ]</code> list of a <a href="../../gradle/plugins/#the-descriptor">plugin descriptor</a>,</strong> <code>&lt;plugin-id&gt;.xdl</code>.
+   The server warns when this list differs from the manifest.
+   A change of the rest of a descriptor in the workspace, such as a descriptor of an included build, requires no new sync.
+   The server reads the descriptor from its file, so it uses the new defaults at once.
+   For descriptors, see <a href="../../gradle/plugins/#the-descriptor">Plugin descriptor</a>.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Schema edits require no new sync</p>
+<p>When you edit the <code>.xdls</code> schema of a plugin, in a source folder or in an included build, you need no new sync.
+A universe lists its source files with <em>selectors</em>, rules on folders that the server applies to the files as they are on disk.
+With these selectors, the server reads an edited schema at once, and the file name of the universe stays the same.
+When you add or delete a schema in the folder of a plugin project, the server updates the universe of that project at once.
+For the files of the builds where you declare the plugin, the server includes the change at the next load of the manifest.
+The server loads it after a sync, or on its <code>xdl.refreshSchemas</code> command.
+A universe lists one by one, as members, only what Gradle resolves for the build: the bootstrap schema, and the schemas from binary jars.</p>
+</div>
+<p>A diagnostic that you cannot explain, on a root that is not valid or an unknown property, can come from a missing or stale manifest.
+A new sync is step 2 of the <a href="#troubleshooting">order of diagnosis</a> below.</p>
+<h2 id="inspecting-state">Inspecting state: show and gc<a class="headerlink" href="#inspecting-state" title="Permanent link">¶</a></h2>
+<h3 id="show-what-the-sync-found">show: what the sync found<a class="headerlink" href="#show-what-the-sync-found" title="Permanent link">¶</a></h3>
+<p><code>show</code> reads <code>.gradle/xdl/</code> and shows the universes that the sync found.
+It never runs Gradle.
+By default, it prints a short text tree on standard output.
+This is its output for a root build with one included plugin build, <code>build-logic</code>:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>multiverse  3 universes · 2 builds  (multiverse-v1.manifest)
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>● build-scripts  build=:  (root)
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  ├─ selector config-scripts  **/*.gradle.xdl
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  ├─ selector config-scripts  build.gradle.xdl
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  ├─ selector config-scripts  settings.gradle.xdl
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  ├─ R3← :build-logic schemas (library)
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  └─ member settings-bootstrap.xdls  [ro] gradle-bootstrap
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>● build-scripts  build=:build-logic
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  ├─ selector config-scripts  **/*.gradle.xdl
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  ├─ selector config-scripts  build.gradle.xdl
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  ├─ selector config-scripts  settings.gradle.xdl
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  ├─ member gradle-xdl-common-ecosystem-&lt;version&gt;.jar!META-INF/xdl/common.xdls  [ro] org.gradle:gradle-xdl-common-ecosystem:&lt;version&gt;
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  ├─ member gradle-xdl-plugin-development-&lt;version&gt;.jar!META-INF/xdl/plugin-development.xdls  [ro] org.gradle:gradle-xdl-plugin-development:&lt;version&gt;
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  └─ member settings-bootstrap.xdls  [ro] gradle-bootstrap
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>● plugin-sources  build=:build-logic  proj=:
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  ├─ selector plugin-sources  build/generated/xdl/resources/META-INF/xdl/**/*.xdls,**/*.xdl
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  ├─ selector plugin-sources  build/resources/main/META-INF/xdl/**/*.xdls,**/*.xdl
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  ├─ selector plugin-sources  src/main/xdl/*.xdls,*.xdl
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  └─ member settings-bootstrap.xdls  [ro] gradle-bootstrap
+</span></code></pre></div>
+<p><code>&lt;version&gt;</code> stands for the version of Gradle.
+How to read it:</p>
+<ul>
+<li>Each <code>●</code> block is one universe.<ul>
+<li>The language server resolves the <code>*.gradle.xdl</code> files of a build against its <code>build-scripts</code> universe.
+  The included build <code>build-logic</code> has a separate <code>build-scripts</code> universe, for its <code>.gradle.xdl</code> files.</li>
+<li>A <code>plugin-sources</code> universe holds the schema and descriptor sources of a plugin project.</li>
+</ul>
+</li>
+<li><code>selector</code> lines are the selectors of the note above, the rules on folders.</li>
+<li><code>member</code> lines are documents that Gradle resolved for the build, such as the bootstrap schema of Gradle, or the schemas of the plugins of <code>build-logic</code>.
+  They are read-only.</li>
+<li>An <code>R3←</code> line is a fold of the schemas of another universe into this universe.
+  Here, the universe of the root build also has the schemas of the included build.
+  For a project dependency between two projects of one build, the sync also writes a fold.</li>
+</ul>
+<p>The tree is correct only when <code>show</code> writes no warning on standard error.
+A warning names a universe file that is missing, a version skew with its direction, or a path that the sync dropped.</p>
+<p><code>show --format html</code> writes one HTML page, on standard output, or with <code>-o</code>, to a file.
+With <code>-o</code>, it then prints <code>wrote &lt;file&gt;</code>.
+It contains a Mermaid flowchart, with the builds as boxes, the universes as nodes and the folds as dashed edges.
+It also has a section of details for each universe.
+The file has no JavaScript of its own, and your browser loads Mermaid from <code>cdn.jsdelivr.net</code>.
+Offline, your browser shows the source of the diagram in a <code>&lt;details&gt;</code> block.</p>
+<p>You can also use <code>show</code> for troubleshooting.
+When it shows a correct tree, the manifest is fine, so the cause is probably a missing <code>--root</code> on the <code>xdl-lsp-client</code> call.
+See <a href="#troubleshooting">Troubleshooting</a>.</p>
+<p>The <a href="../xdl-lsp-client/#exports">export commands of <code>xdl-lsp-client</code></a> read the same manifest, and print more information.
+They print the effective values and their provenance, what a file can use, and the <code>.gradle.xdl</code> files of the build.</p>
+<h3 id="gc-delete-older-generations">gc: delete older generations<a class="headerlink" href="#gc-delete-older-generations" title="Permanent link">¶</a></h3>
+<p>Each sync adds a new generation, and leaves the older files in place, where you can read and compare them.
+To free the space, run <code>gc</code>.
+It keeps the <code>N</code> most recent generations of the manifest, with <code>N</code> set by <code>--keep</code>, 1 by default.
+It deletes:</p>
+<ul>
+<li>the older manifests;</li>
+<li>the universe files that no kept manifest lists;</li>
+<li>the files under <code>bootstrap/</code> and <code>derived/</code> that no kept universe references.</li>
+</ul>
+<p>It never deletes source folders.</p>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>xdl-gradle-sync<span class="w"> </span>gc<span class="w"> </span>.<span class="w"> </span>--keep<span class="w"> </span><span class="m">2</span><span class="w"> </span>--dry-run
+</span></code></pre></div>
+<p>It reports on one line.
+After three syncs, the line holds the number of files that <code>gc</code> would delete, by kind:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>gc (dry run): would remove 1 file — 1 manifest, 0 universes, 0 members; keeping 2 generations
+</span></code></pre></div>
+<p>Without <code>--dry-run</code>, such a line starts with <code>gc: removed</code> instead.
+When <code>gc</code> has nothing to delete, the line starts with <code>gc: nothing to prune</code>.
+With a valid command line, <code>gc</code> exits with 0, also without a manifest.</p>
+<h2 id="install-skills">Install the agent skills<a class="headerlink" href="#install-skills" title="Permanent link">¶</a></h2>
+<p>The <code>skills</code> command installs the <a href="../agents/skills/">agent skills</a> of the distribution into a build.
+With them, a coding agent reads and writes XDL files, and uses the XDL tools.
+It runs no Gradle, and it does not read or write the schema manifest.</p>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>xdl-gradle-sync<span class="w"> </span>skills<span class="w"> </span>.
+</span></code></pre></div>
+<p>It installs every skill of the distribution: <code>xdl-authoring</code>, <code>xdl-gradle-authoring</code> and <code>xdl-gradle-plugin-authoring</code>.
+It takes them from the <code>skills/</code> folder of the tools of the installation that holds it.
+With the program of the wrapper's installation, the skills match the wrapper of the build.
+With <code>--gradle-installation &lt;dir&gt;</code>, it takes them from another installation instead.</p>
+<p>Pass the root of the build as <code>&lt;project-dir&gt;</code>.
+The command uses the path as it is, and does not search the parent folders for the root of the build.
+For each skill, it:</p>
+<ul>
+<li>copies the skill folder into <code>&lt;project-dir&gt;/.agents/skills/&lt;name&gt;/</code>, the folder that the <a href="https://agentskills.io/">Agent Skills</a> standard uses;</li>
+<li>links it from <code>&lt;project-dir&gt;/.claude/skills/&lt;name&gt;</code> with a relative symbolic link, so that Claude Code finds it.</li>
+</ul>
+<p>At each run, the command deletes the skills of the distribution from both folders, then installs them again.
+To repair an install that failed in part, run the command again.
+It deletes only the entries with the name of a skill of the distribution, and keeps any other skill in these folders.</p>
+<p>The command fails with exit 1, and changes nothing, when the installation has no skills, as in a Gradle version that does not include XDL.
+It also fails when <code>.agents/skills</code> and the <code>skills/</code> folder of the installation overlap.
+On a filesystem without symbolic links, the command skips the links, and tells you to copy the skill folders into <code>.claude/skills</code>.</p>
+<p>The command prints its result on standard output, as one line:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>installed 3 skills into .agents/skills (3 linked in .claude/skills, 0 removed)
+</span></code></pre></div>
+<p><code>removed</code> counts the skills that the command deleted before it installed them again.
+It is <code>0</code> at the first install, and the number of skills at each later install.
+When the command skips the links, the line says so in place of the link count.</p>
+<p>To set up a build with an agent, see <a href="../../get-started/coding-agent/">Start with a coding agent</a>.
+For the version check of the <a href="../agents/skills/#skills">Gradle skills</a>, see <a href="../../get-started/coding-agent/#update-after-wrapper">Update the skills after a change of the wrapper</a>.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">¶</a></h2>
+<h3 id="order-of-diagnosis-for-a-root-that-is-not-valid-or-an-unknown-property">Order of diagnosis for a root that is not valid or an unknown property<a class="headerlink" href="#order-of-diagnosis-for-a-root-that-is-not-valid-or-an-unknown-property" title="Permanent link">¶</a></h3>
+<p>A diagnostic such as <code>'settings' is not a valid root</code>, or <code>unknown property 'linting'</code> for the block of an extension, has three possible causes.
+With the first two causes, you get the same diagnostic as with an error in the file.
+Always check in this order:</p>
+<ol>
+<li><strong>A missing <code>--root &lt;build-dir&gt;</code> on the <code>xdl-lsp-client</code> call.</strong>
+   Without it, the client uses the top level of the git work tree as the workspace.
+   See <a href="../xdl-lsp-client/#root">Workspace and --root</a>.
+   This is wrong for a build inside a larger repository.
+   The usual symptom is <code>'settings' is not a valid root</code>, while the manifest is correct.
+   When <code>xdl-gradle-sync show &lt;build-dir&gt;</code> shows a correct tree, this is the cause.</li>
+<li><strong>A missing or stale manifest.</strong>
+   No sync has run yet, or the composition of schemas changed since the last sync.
+   See <a href="#when-to-re-sync">When to re-sync</a>.
+   Run <code>xdl-gradle-sync sync &lt;build-dir&gt;</code> and validate again.</li>
+<li><strong>Only then, a real error in the file.</strong>
+   When you have excluded the first two causes, the diagnostic is right, and you must correct the file.
+   To read it, see <a href="../../language/evaluation/#diagnostics">Diagnostics</a>.</li>
+</ol>
+<p>Check in the same order when <code>xdl-lsp-client</code> prints an empty result for <code>effective</code>, <code>explain</code>, <code>catalog</code> or <code>list-scripts</code>, or reports a root that is not valid.
+They read the same manifest, so they have the same two causes that are not errors in the file.</p>
+<h3 id="did-the-language-server-reload">Did the language server reload?<a class="headerlink" href="#did-the-language-server-reload" title="Permanent link">¶</a></h3>
+<p>After a sync, a running language server reloads automatically, and records the reload in <a href="../xdl-lsp/#language-server-log">its log file</a>.
+When the log has no reload, run the <code>xdl.refreshSchemas</code> command of the server to force a reload.</p>
+<h3 id="skipped-builds">Skipped builds<a class="headerlink" href="#skipped-builds" title="Permanent link">¶</a></h3>
+<p>The sync skips each build that it cannot model, for example a build whose root project Gradle cannot configure.
+The sync goes on, and counts the build in its result line: <code>; 1 build(s) skipped — could not be modelled</code>.
+The language server provides no support for the files of a skipped build.</p>
+<p>The sync configures the builds in a lenient mode.
+In this mode, the sync does not fail on errors in the values of a project file, and it reads the project anyway.
+The sync fails on an error in the settings file of the root build.</p>
+<h3 id="version-skew">Version skew<a class="headerlink" href="#version-skew" title="Permanent link">¶</a></h3>
+<p>The sync and the language server of one Gradle distribution always use the same format for the universe files.
+Skew is possible only when the server comes from somewhere else:</p>
+<ul>
+<li>a server on <code>PATH</code>;</li>
+<li>the server bundled in the IntelliJ XDL plugin;</li>
+<li>a server path that you set in your editor.</li>
+</ul>
+<p>The server detects skew for each universe file, and reports its direction:</p>
+<ul>
+<li>a lower version means that the writer, <code>xdl-gradle-sync</code>, is older than the server;</li>
+<li>a higher version means that the reader, the server, is older, and that you must upgrade it.</li>
+</ul>
+<p>The server skips only the universe file with skew.
+It keeps the rest of the manifest, and drops nothing without a message.</p>
+<h3 id="show-with-no-manifest">show with no manifest<a class="headerlink" href="#show-with-no-manifest" title="Permanent link">¶</a></h3>
+<p><code>show</code> before any sync exits with 1, and prints a message on standard error that names the fix:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>xdl-gradle-sync: no multiverse manifest under ./.gradle/xdl/lsp; run `xdl-gradle-sync sync .` first
+</span></code></pre></div>
+<h3 id="exit-codes">Exit codes<a class="headerlink" href="#exit-codes" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Success.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>A build or connection failure of <code>sync</code>, a build folder of <code>sync</code> that does not exist, a read failure of <code>show</code>, or, for <code>skills</code>, an installation with no skills, a source that overlaps the destination, or a skill that failed to install.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>A usage error: an unknown command or option, or an argument that is missing or not valid.</td>
+</tr>
+</tbody>
+</table>
+<p>When a sync fails, the program prints each different message of the chain of causes on standard error.
+The first line starts with <code>xdl-gradle-sync:</code>, and the next lines with <code>caused by:</code>.
+Often, the useful cause is in a <code>caused by:</code> line, so read past the first line.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+  
+  
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../xdl-fmt/" class="md-footer__link md-footer__link--prev" aria-label="Previous: xdl-fmt">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                xdl-fmt
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../xdl-lsp/" class="md-footer__link md-footer__link--next" aria-label="Next: xdl-lsp">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                xdl-lsp
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright xdl-footer">
+  <div class="xdl-footer__row">
+    <a class="xdl-footer__logo" href="https://gradle.org" aria-label="Gradle">
+      <img src="../../assets/brand/gradle-logo-light.svg" alt="Gradle" height="26">
+    </a>
+    <nav class="xdl-footer__links" aria-label="Footer">
+      <a href="https://github.com/gradle/xdl">GitHub</a>
+      <a href="https://gradle.org/slack-invite">Slack</a>
+      <a href="https://gradle.org/privacy/">Privacy</a>
+      <a href="https://gradle.org/terms/">Terms</a>
+    </nav>
+  </div>
+  <p class="xdl-footer__legal">
+    XDL is a Gradle project. © 2026 Gradle, Inc. The content of this site is licensed under the
+    <a href="https://github.com/gradle/declarative-gradle/blob/main/LICENSE">Apache License 2.0</a>.
+    Gradle®, Develocity®, Build Scan®, and the Gradlephant logo are registered trademarks of Gradle, Inc.
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "navigation.indexes", "navigation.footer", "navigation.top", "navigation.path", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/js/tab-links.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
