@@ -1,0 +1,3253 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How to write the settings file and the project files of a Gradle build in XDL, with defaults, their layers, presets and provenance.">
+      
+      
+      
+        <link rel="canonical" href="https://declarative.gradle.org/gradle/builds/">
+      
+      
+        <link rel="prev" href="../integration/">
+      
+      
+        <link rel="next" href="../plugins/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Configure a Gradle build - Declarative Gradle with XDL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Lato";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/xdl.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+    
+    
+  
+  
+    
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Declarative Gradle with XDL">
+    <meta property="og:title" content="Configure a Gradle build">
+    <meta property="og:description" content="How to write the settings file and the project files of a Gradle build in XDL, with defaults, their layers, presets and provenance.">
+    
+      <meta property="og:url" content="https://declarative.gradle.org/gradle/builds/">
+    
+    <meta property="og:image" content="https://declarative.gradle.org/assets/brand/social-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Declarative Gradle with XDL: understandable builds for people and agents">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@gradle">
+  
+  
+    <link rel="alternate" type="text/markdown" href="index.md">
+  
+  <link rel="describedby" href="../../llms.txt">
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configure-a-gradle-build" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-header__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Declarative Gradle with XDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configure a Gradle build
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+  <div class="xdl-ribbon"><a href="../../resources/status/" title="XDL is experimental. See the project status."><span class="xdl-ribbon__label">Experimental</span><span class="xdl-ribbon__version">Gradle 9.10.0-milestone-2</span></a></div>
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/new-builds/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/distribution/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../integration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Documentation
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../playground/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Playground
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../resources/status/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Declarative Gradle with XDL" class="md-nav__button md-logo" aria-label="Declarative Gradle with XDL" data-md-component="logo">
+      <span class="xdl-lockup">
+  <img class="xdl-lockup__gradle" src="../../assets/brand/gradle-icon-colour.svg" alt="Gradle">
+  <span class="xdl-lockup__divider" aria-hidden="true"></span>
+  <img class="xdl-logo xdl-logo--light" src="../../assets/brand/xdl-logo-light.svg" alt="XDL">
+  <img class="xdl-logo xdl-logo--dark" src="../../assets/brand/xdl-logo-dark.svg" alt="XDL">
+</span>
+    </a>
+    Declarative Gradle with XDL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/gradle/xdl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    gradle/xdl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/new-builds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create new builds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/sample-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explore a sample build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/existing-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate an existing build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start with a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools in the distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2">
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editors
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editors
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/intellij/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IntelliJ IDEA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/neovim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neovim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/editors/emacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emacs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/agents/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4">
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Programs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Programs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-fmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-fmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-gradle-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-gradle-sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-lsp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/xdl-lsp-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    xdl-lsp-client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gradle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gradle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How XDL works in Gradle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configure a Gradle build
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configure a Gradle build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#two-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings and project files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure of settings.gradle.xdl
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure of settings.gradle.xdl">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pluginmanagement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pluginManagement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plugins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dependencyresolutionmanagement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dependencyResolutionManagement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rootproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rootProject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#include" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        include
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-file-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure of a project file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defaults-and-their-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defaults and their layers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Defaults and their layers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-default-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which default wins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lists-maps-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists and maps compose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presets: defaults invoked by name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting provenance and the effective definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate without running Gradle
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write declarative plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterns for plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../other-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work with other plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types and values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traits and extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages and doc references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Defaults and presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effective definition and diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/dcl-prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DCL prototype
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#two-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings and project files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure of settings.gradle.xdl
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure of settings.gradle.xdl">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pluginmanagement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pluginManagement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plugins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dependencyresolutionmanagement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dependencyResolutionManagement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rootproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rootProject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#include" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        include
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-file-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure of a project file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defaults-and-their-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defaults and their layers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Defaults and their layers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-default-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which default wins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lists-maps-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists and maps compose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presets: defaults invoked by name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting provenance and the effective definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate without running Gradle
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../integration/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Documentation
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../integration/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Gradle
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  <p class="xdl-gradle-version">Gradle 9.10.0-milestone-2</p>
+
+  
+                  
+
+
+  
+  
+
+
+<h1 id="configure-a-gradle-build">Configure a Gradle build<a class="headerlink" href="#configure-a-gradle-build" title="Permanent link">¶</a></h1>
+<p>As a <a href="../../glossary/#build-author">build author</a>, you write the <a href="../../glossary/#build-definition">build definition</a> of a build in two kinds of files: one settings file, and one project file for each project.
+Gradle validates the settings file against the bootstrap schema, and both kinds against the schemas of the plugins that you declare in the settings file.
+If the syntax of XDL is new to you, read <a href="../../language/basics/">Language basics</a> first.</p>
+<div class="admonition tip">
+<p class="admonition-title">A run, step by step</p>
+<p>For what Gradle does with these files, from the settings file to a task, see <a href="../integration/#starter-run">A run of the starter build</a>.</p>
+</div>
+<h2 id="two-files">Settings and project files<a class="headerlink" href="#two-files" title="Permanent link">¶</a></h2>
+<p><a class="md-button md-button--primary xdl-download xdl-sample" download="greeting-demo.zip" href="../../samples/greeting-demo.zip">Download sample</a></p>
+<p>The settings file is <code>settings.gradle.xdl</code>, at the root of the build.
+Each project has a project file, <code>build.gradle.xdl</code>.</p>
+<p>Both are XDL configuration files: one top-level block, properties written <code>name value</code>, and no imperative code.
+The rules of the <a href="../../language/basics/#two-languages">configuration language</a> hold for them, with no change.</p>
+<p>Unless the text names another source, the examples on this page are files of the greeting sample.
+In its root build, <code>greeting-demo</code>, Gradle applies the <code>com.example.greeting</code> plugin from an included build, <code>build-logic</code>.</p>
+<div class="language-text xdl-file-tree highlight"><span class="filename">File tree</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>greeting-demo/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── app/
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   └── build.gradle.xdl   # configures greetingApp directly
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── build-logic/           # included build that provides com.example.greeting
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── greeter/
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   └── build.gradle.xdl   # invokes the friendlyGreeting preset
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>└── settings.gradle.xdl    # one settings script for the whole build
+</span></code></pre></div>
+<p>Without its defaults, the settings file of the sample has the name of the build, one plugin and two projects:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="na">rootProject</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="na">name</span><span class="w"> </span><span class="s2">"greeting-demo"</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="na">pluginManagement</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="na">includedBuilds</span><span class="w"> </span><span class="p">[</span><span class="s2">"build-logic"</span><span class="p">]</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="na">plugins</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="s2">"com.example.greeting"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="na">include</span><span class="w"> </span><span class="p">[</span><span class="s2">"app"</span><span class="p">,</span><span class="w"> </span><span class="s2">"greeter"</span><span class="p">]</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The schemas of the build come from the settings file.
+The plugins that you declare in it contribute <a href="../../language/basics/#roots">roots</a>, and <a href="../../language/extensions/">traits and extensions</a>.
+Gradle validates each project file of the build against them, and the rest of the settings file too.
+An included build, such as <code>build-logic</code>, has a settings file and schemas of its own.
+Gradle assembles the schemas when it evaluates the settings.
+In a build whose settings file is not in XDL, Gradle rejects a <code>build.gradle.xdl</code> file with a message.</p>
+<h2 id="settings-structure">Structure of <code>settings.gradle.xdl</code><a class="headerlink" href="#settings-structure" title="Permanent link">¶</a></h2>
+<p>A settings file has one top-level block, <code>settings { }</code>.
+Gradle validates it against the built-in bootstrap schema, in the package <code>xdl.gradle.bootstrap</code>.
+All the nested blocks are optional:</p>
+<ul>
+<li><code>pluginManagement</code>, <code>plugins</code>, <code>dependencyResolutionManagement</code>, <code>rootProject</code> and <code>include</code>;</li>
+<li><code>defaults</code> and <code>presets</code>, which hold the defaults and the presets of the types from the schemas of the plugins.</li>
+</ul>
+<p>An empty <code>settings { }</code> block is valid.</p>
+<p>After a <a href="../../tools/xdl-gradle-sync/">sync</a>, the bootstrap schema is in <code>&lt;build-dir&gt;/.gradle/xdl/bootstrap/settings-bootstrap.xdls</code>.
+Here are two excerpts of it, without its doc comments.
+The root <code>Settings</code> carries the traits <code>Defaults</code> and <code>Presets</code>, so <code>settings</code> also has their properties, <code>defaults</code> and <code>presets</code>:</p>
+<div class="language-xdls highlight"><span class="filename">settings-bootstrap.xdls (excerpt)</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">closed</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="nc">Defaults</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="na">defaults</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">}</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">closed</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="nc">Presets</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="na">presets</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">:</span><span class="w"> </span><span class="nc">default</span><span class="p">]?</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">root</span><span class="w"> </span><span class="nc">Settings</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">Defaults</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="nc">Presets</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="na">pluginManagement</span><span class="p">:</span><span class="w"> </span><span class="nc">PluginManagement</span><span class="p">?</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="na">plugins</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">PluginRequest</span><span class="p">]?</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="na">dependencyResolutionManagement</span><span class="p">:</span><span class="w"> </span><span class="nc">DependencyResolutionManagement</span><span class="p">?</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="na">rootProject</span><span class="p">:</span><span class="w"> </span><span class="nc">RootProject</span><span class="p">?</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="na">include</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>These are the types of the entries of <code>plugins</code>, of <code>pluginManagement</code> and of <code>rootProject</code>:</p>
+<div class="language-xdls highlight"><span class="filename">settings-bootstrap.xdls (excerpt)</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">closed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nc">PluginRequest</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="na">id</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="na">version</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">?</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="na">apply</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">type</span><span class="w"> </span><span class="nc">RepositoryNotation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">BuiltinRepository</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">closed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nc">PluginManagement</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="na">repositories</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">RepositoryNotation</span><span class="p">]?</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="na">includedBuilds</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="nc">String</span><span class="p">]?</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">}</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">record</span><span class="w"> </span><span class="nc">RootProject</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span><span class="na">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>A value of <code>BuiltinRepository</code> is one of two symbols, <code>:gradlePluginPortal</code> and <code>:mavenCentral</code>.</p>
+<p>This is the full settings file of the sample.
+It also holds defaults for the build.
+See <a href="#defaults-and-their-layers">Defaults and their layers</a>.
+It is a file of the greeting sample, which is a complete build.</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="na">rootProject</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="na">name</span><span class="w"> </span><span class="s2">"greeting-demo"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="na">pluginManagement</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="na">includedBuilds</span><span class="w"> </span><span class="p">[</span><span class="s2">"build-logic"</span><span class="p">]</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="na">plugins</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="s2">"com.example.greeting"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hi"</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"demo"</span><span class="p">]</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span><span class="nc">Documented</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">publishDocs</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="na">include</span><span class="w"> </span><span class="p">[</span><span class="s2">"app"</span><span class="p">,</span><span class="w"> </span><span class="s2">"greeter"</span><span class="p">]</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="pluginmanagement"><code>pluginManagement</code><a class="headerlink" href="#pluginmanagement" title="Permanent link">¶</a></h3>
+<p>In <code>pluginManagement</code>, you declare where the plugins of the settings come from.</p>
+<ul>
+<li>Each entry of <code>repositories</code> is a built-in symbol, <code>:gradlePluginPortal</code> or <code>:mavenCentral</code>, or a Maven URL as a string.
+  A list can hold both kinds.</li>
+<li><code>includedBuilds</code> holds the directories of the included builds that contain plugins, as <code>includeBuild(path)</code> of Gradle accepts them.
+  In the sample, <code>build-logic</code> is in this list, as in a Gradle build with <a href="../../glossary/#convention-plugin">convention plugins</a>.</li>
+</ul>
+<h3 id="plugins"><code>plugins</code><a class="headerlink" href="#plugins" title="Permanent link">¶</a></h3>
+<p><code>plugins</code> is a list of plugin requests:</p>
+<ul>
+<li><code>id</code> is required.</li>
+<li><code>version</code> is optional.
+  Leave it out for a plugin from an included build, or for a plugin that ships in the distribution, such as <code>declarative-plugins</code>.
+  In the settings file of a <a href="../plugins/#build-setup">plugin project</a>, you declare <code>declarative-plugins</code> with no version.
+  A plugin that ships in the distribution contributes its schema only when you declare it in the settings file.</li>
+<li><code>apply</code> is <code>true</code> by default.
+  With <code>apply false</code>, the plugin is on the classpath, but Gradle does not apply it.</li>
+</ul>
+<p>The settings file of the test build of the <a href="../plugins/#test">greeting-plugin sample</a> has a request with a version:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">src/test/builds/greeting/settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="na">plugins</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="s2">"com.example.greeting"</span><span class="w"> </span><span class="na">version</span><span class="w"> </span><span class="s2">"1.0"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The settings file that <code>gradle init --type kotlin-gradle-plugin --dsl xdl</code> writes has a request with <code>apply false</code>, for <code>embedded-kotlin</code>:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="na">plugins</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="s2">"declarative-plugins"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="s2">"embedded-kotlin"</span><span class="w"> </span><span class="na">apply</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Gradle evaluates a settings file in two passes:</p>
+<ol>
+<li>In the first pass, Gradle validates <code>pluginManagement</code> and <code>plugins</code> against the bootstrap schema, and applies the plugins.
+   The jars of the plugins contain their schemas, under <code>META-INF/xdl/</code>.</li>
+<li>In the second pass, Gradle builds the full set of schemas, from the bootstrap schema and the schemas of all the plugins.
+   Then it validates the whole file against them, not only <code>pluginManagement</code> and <code>plugins</code>.</li>
+</ol>
+<p>For example, <code>greetingApp</code> and <code>Documented</code> are not in the bootstrap schema.
+The <code>defaults</code> of the sample can name them, because Gradle validates the <code>defaults</code> in the second pass.
+They come from the plugin that you declare a few lines before.</p>
+<h3 id="dependencyresolutionmanagement"><code>dependencyResolutionManagement</code><a class="headerlink" href="#dependencyresolutionmanagement" title="Permanent link">¶</a></h3>
+<p>In <code>dependencyResolutionManagement</code>, you declare the repositories for the dependencies of all the projects.
+The block accepts the same repository notation as <code>pluginManagement.repositories</code>: the two built-in symbols, or a Maven URL as a string.
+It maps to the <code>dependencyResolutionManagement</code> of Gradle, in its default mode <code>PREFER_PROJECT</code>, so Gradle uses these repositories for all the projects.</p>
+<p>The project roots on this site, such as <code>GreetingApp</code> and <code>DeclarativePlugins</code>, have no <code>repositories</code> property.
+For them, you declare the repositories only here, once.
+A plugin project with reactions in Kotlin requires this block.
+See <a href="../plugins/#build-setup">Build of the plugin project</a>.
+The settings file that <code>gradle init</code> writes for such a project has this block:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="na">dependencyResolutionManagement</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="na">repositories</span><span class="w"> </span><span class="p">[</span><span class="ss">:mavenCentral</span><span class="p">]</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="rootproject"><code>rootProject</code><a class="headerlink" href="#rootproject" title="Permanent link">¶</a></h3>
+<p>In <code>rootProject</code>, you set the name of the root project.
+When the block is there, <code>name</code> is required, so an empty <code>rootProject {}</code> is a validation error.</p>
+<h3 id="include"><code>include</code><a class="headerlink" href="#include" title="Permanent link">¶</a></h3>
+<p><code>include</code> lists the paths of the subprojects, for example <code>include ["app", "greeter"]</code>.</p>
+<p>A settings file can also hold two more things:</p>
+<ul>
+<li>The <code>defaults [ … ]</code> list and the <code>presets [ … ]</code> map, which are the topics of <a href="#defaults-and-their-layers">Defaults and their layers</a> and <a href="#presets">Presets</a>.</li>
+<li>Blocks that plugins contribute.
+  The bootstrap schema is small on purpose.
+  A plugin adds configuration to the settings with an <code>extension … for Settings</code>, such as the <code>siteInfo</code> block of the sample plugin.
+  A plugin can also add a block to an open built-in block, such as <code>dependencyResolutionManagement</code>.
+  <code>pluginManagement</code> and the entries of <code>plugins</code> are <a href="../../language/extensions/#closed">closed</a>, so they accept no extension.
+  To write such an extension, see <a href="../plugins/">Write declarative plugins</a>.</li>
+</ul>
+<h2 id="project-file-structure">Structure of a project file<a class="headerlink" href="#project-file-structure" title="Permanent link">¶</a></h2>
+<p>In a project file, you configure a root that a plugin contributes.
+Its top-level block has the <em>block name</em> of the root, the name of the inner block of the root's declaration.
+The sample plugin declares <code>root GreetingApp with Documented &amp; Defaults { greetingApp { … } }</code>, so the project file starts with <code>greetingApp</code>.</p>
+<div class="language-xdl xdl-project highlight"><span class="filename">app/build.gradle.xdl</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="na">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="na">recipient</span><span class="w"> </span><span class="s2">"world"</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hey"</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="na">for</span><span class="w"> </span><span class="s2">"the 1.0 release"</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="na">letterCase</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="na">upper</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"release"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="na">linting</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="na">strict</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>A project file can contain only what the schemas declare for its root:</p>
+<ul>
+<li>The properties of the root.
+  The properties of its traits go in the same body.</li>
+<li>Its nested records.
+  For example, with <code>letterCase { upper true }</code>, you set the property of the root whose type is the record <code>case</code>.</li>
+<li>The extensions that the root accepts.
+  To activate an extension, write its block name as a nested block.
+  For example, with <code>linting { strict true }</code>, you activate the <code>Linting</code> extension, which the sample plugin declares for its <code>Documented</code> trait.</li>
+</ul>
+<p>Gradle rejects anything that the schema does not declare.</p>
+<div class="admonition warning">
+<p class="admonition-title">No plugins block in a project file</p>
+<p>You declare plugins only in the settings file.
+When a <code>build.gradle.xdl</code> file has a top-level <code>plugins</code> body, Gradle fails the build with this message:
+<code>project-local plugins are not supported in v1; declare plugins in settings.plugins</code>.
+In the problems report, Gradle lists it as "Project-local plugins are not supported in XDL", under Gradle | Build Definition.</p>
+</div>
+<p>Gradle evaluates a project file in one pass, against the schemas that it assembled from the settings.
+The order of the declarations does not matter, so you can write the properties in any order.</p>
+<p>The <a href="../plugins/#reactions">reactions</a> of the plugins read the effective definition of a project file, and act on its values.
+In the sample, the reaction of <code>Linting</code> registers a <code>lint</code> task in <code>app</code>.
+The task checks that the tags are lowercase.
+With <code>strict true</code>, <code>./gradlew :app:lint</code> fails on a tag such as <code>Release</code>:</p>
+<div class="language-xdl xdl-project highlight"><span class="filename">app/build.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="na">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"Release"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="na">linting</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="na">strict</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>&gt; Tags must be lowercase: Release
+</span></code></pre></div>
+<h2 id="defaults-and-their-layers">Defaults and their layers<a class="headerlink" href="#defaults-and-their-layers" title="Permanent link">¶</a></h2>
+<p>Conventions in XDL are declarative too.
+A settings file can hold defaults for the build, in a <code>defaults [ … ]</code> list of <a href="../../language/defaults/#rules">defaults rules</a>:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">      </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hi"</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">      </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"demo"</span><span class="p">]</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span><span class="nc">Documented</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">publishDocs</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The <a href="../../language/defaults/#heads">head</a> of the first rule is <code>greetingApp</code>, the block name of a root.
+The head of the second rule is the trait <code>Documented</code>.
+For how the head of a rule names its target, and how the defaults of several sources compose, see <a href="../../language/defaults/">Defaults and presets</a>.
+Below are the layers that Gradle assigns to the rules, with examples from the greeting sample.</p>
+<h3 id="which-default-wins">Which default wins<a class="headerlink" href="#which-default-wins" title="Permanent link">¶</a></h3>
+<p>Gradle orders defaults in <em>layers</em>.
+A higher layer wins over all the layers below it:</p>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Layer</th>
+<th>Where the values come from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, the lowest</td>
+<td>schema</td>
+<td>The default that the <code>.xdls</code> schema declares, such as <code>greeting: String = "Hello"</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>plugin</td>
+<td>The rules that a plugin ships in its descriptor. Gradle uses them only when it applies the plugin. See <a href="../plugins/">Write declarative plugins</a>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>settings</td>
+<td>The <code>settings { defaults [ … ] }</code> list, for the build.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>project</td>
+<td>A <code>defaults [ … ]</code> list in a project file whose root carries the trait <code>Defaults</code>, as the <code>GreetingApp</code> root of the sample does.</td>
+</tr>
+<tr>
+<td>5, the highest</td>
+<td>config</td>
+<td>A value that you write in a file. For a property with one value, it always wins.</td>
+</tr>
+</tbody>
+</table>
+<p>In the plugin layer, the defaults of a plugin win over the defaults of the plugins that its descriptor lists in <code>plugins [ … ]</code>.
+This order is the <a href="../../language/defaults/#layers">authority</a> of a plugin.</p>
+<p>For example, in <code>app/build.gradle.xdl</code> above, the value of <code>greeting</code> is <code>"Hey"</code>.
+The value that you write in the file wins over the settings default <code>"Hi"</code>, which wins over the schema default <code>"Hello"</code>.</p>
+<h3 id="lists-maps-compose">Lists and maps compose<a class="headerlink" href="#lists-maps-compose" title="Permanent link">¶</a></h3>
+<p>The defaults of a list or a map compose across the layers.
+You write the <a href="../../language/defaults/#lists-maps">operations</a> of the composition in the block of the property.
+The sample has one such property, <code>tags</code>.
+In the settings file, you seed it in a rule.
+In <code>app/build.gradle.xdl</code>, you append to it, and do not seed it again:</p>
+<div class="grid pair">
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">      </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hi"</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">      </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"demo"</span><span class="p">]</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-xdl xdl-project highlight"><span class="filename">app/build.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="na">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="na">recipient</span><span class="w"> </span><span class="s2">"world"</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">append</span><span class="w"> </span><span class="p">[</span><span class="s2">"release"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<p>A bare literal, such as <code>["demo"]</code>, is a seed.
+The operation <code>append</code> composes with the seed of the settings file, but a seed in <code>app/build.gradle.xdl</code> wins over it.
+The effective value is <code>["demo", "release"]</code>, so the <code>greet</code> task prints <code>HEY, world! (for the 1.0 release) #demo #release</code>.
+With the <code>effective</code> command, <code>xdl-lsp-client</code> reports the list element by element, each with its operation and the contribution that it comes from.
+This is part of its output:</p>
+<div class="language-json xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tags"</span><span class="p">,</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"[String]"</span><span class="p">,</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"composed"</span><span class="p">,</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"composed"</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"composedList"</span><span class="p">,</span>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span><span class="nt">"elements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">      </span><span class="p">{</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">        </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SEED"</span><span class="p">,</span>
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">        </span><span class="nt">"origin"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">          </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contribution"</span><span class="p">,</span>
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">          </span><span class="nt">"document"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file://&lt;build-dir&gt;/settings.gradle.xdl"</span><span class="p">,</span>
+</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">          </span><span class="nt">"layer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"settings"</span><span class="p">,</span>
+</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">          </span><span class="nt">"rank"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">          </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"root greetingApp"</span>
+</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">        </span><span class="p">},</span>
+</span><span id="__span-14-20"><a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-21"><a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="w">          </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"primitive"</span><span class="p">,</span>
+</span><span id="__span-14-22"><a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="w">          </span><span class="nt">"primitiveKind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"String"</span><span class="p">,</span>
+</span><span id="__span-14-23"><a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="w">          </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo"</span>
+</span><span id="__span-14-24"><a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-14-25"><a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a><span class="w">      </span><span class="p">},</span>
+</span><span id="__span-14-26"><a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="w">      </span><span class="p">{</span>
+</span><span id="__span-14-27"><a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a><span class="w">        </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"APPEND"</span><span class="p">,</span>
+</span><span id="__span-14-28"><a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a><span class="w">        </span><span class="nt">"origin"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-29"><a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a><span class="w">          </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"config"</span>
+</span><span id="__span-14-30"><a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a><span class="w">        </span><span class="p">},</span>
+</span><span id="__span-14-31"><a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a><span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-14-32"><a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a><span class="w">          </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"primitive"</span><span class="p">,</span>
+</span><span id="__span-14-33"><a id="__codelineno-14-33" name="__codelineno-14-33" href="#__codelineno-14-33"></a><span class="w">          </span><span class="nt">"primitiveKind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"String"</span><span class="p">,</span>
+</span><span id="__span-14-34"><a id="__codelineno-14-34" name="__codelineno-14-34" href="#__codelineno-14-34"></a><span class="w">          </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"release"</span>
+</span><span id="__span-14-35"><a id="__codelineno-14-35" name="__codelineno-14-35" href="#__codelineno-14-35"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-14-36"><a id="__codelineno-14-36" name="__codelineno-14-36" href="#__codelineno-14-36"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-14-37"><a id="__codelineno-14-37" name="__codelineno-14-37" href="#__codelineno-14-37"></a><span class="w">    </span><span class="p">],</span>
+</span><span id="__span-14-38"><a id="__codelineno-14-38" name="__codelineno-14-38" href="#__codelineno-14-38"></a><span class="w">    </span><span class="nt">"removed"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+</span><span id="__span-14-39"><a id="__codelineno-14-39" name="__codelineno-14-39" href="#__codelineno-14-39"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-14-40"><a id="__codelineno-14-40" name="__codelineno-14-40" href="#__codelineno-14-40"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The file of <code>greeter</code> has no <code>tags</code>, so the value of <code>tags</code> is only the seed, <code>["demo"]</code>, with the plain provenance <code>settings default for root greetingApp</code>.
+The provenance is a composition when the value has more than one contribution, or an operation other than <code>seed</code>.</p>
+<p>Two contributions that have no order in the composition <a href="../../language/defaults/#conflicts">poison their cell</a>.
+Gradle warns about a poisoned cell where it assembles the defaults.
+It reports an error only in a project that uses the value of the cell.
+One file is enough to poison a cell.
+Here, two settings rules of the same specificity have different values for the same cell:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="na">defaults</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"demo"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"other"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Gradle prints the warning once, and shows its place in the settings file in the problems report.
+Gradle fails every project that uses the value of the cell.
+It fails <code>app</code> too.
+The <code>append</code> of <code>app</code> is sticky, so it composes on the poisoned seed, and does not replace it.</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>XDL evaluation error
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  conflicting defaults for property 'tags' on 'greetingApp': root greetingApp and root greetingApp (defined at the same specificity; escape: a differentiating specificity rank); set it explicitly to resolve the conflict
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    Location: &lt;build-dir&gt;/app/build.gradle.xdl:1
+</span></code></pre></div>
+<p>To resolve the conflict, do one of these:</p>
+<ul>
+<li>In the settings file, merge the two rules, or give them different specificities.</li>
+<li>In a project file, write <code>tags { reset ["mine"] }</code> to clear the error for that project.
+  A <code>reset</code> seals below, so the evaluator drops the poisoned seed.
+  If you write a bare <code>tags ["mine"]</code> instead, the error stays, because a seed composes with the seeds below it.</li>
+<li>For a scalar cell, write the value in the project file.</li>
+</ul>
+<p>When the conflict is between two plugins, you can still use the fixes in a project file.
+Two more fixes are possible:</p>
+<ul>
+<li>The descriptor of one plugin lists the other plugin in <code>plugins [ … ]</code>, so that Gradle orders them by the authority of plugins.</li>
+<li>When they conflict on one sticky plane of a list, <code>prepend</code> or <code>append</code>, one of them uses the other plane instead.
+  The two planes commute, so they do not conflict.</li>
+</ul>
+<h2 id="presets">Presets: defaults invoked by name<a class="headerlink" href="#presets" title="Permanent link">¶</a></h2>
+<p><a class="md-button md-button--primary xdl-download xdl-sample" download="greeting-demo-presets.zip" href="../../samples/greeting-demo-presets.zip">Download sample</a></p>
+<p>A <em>preset</em> is a <a href="../../language/defaults/#presets">defaults rule with a name</a>.
+Gradle uses a preset only where you invoke it.
+In a Gradle build, presets are entries <code>name: Head { body }</code> of a <code>presets [ … ]</code> map, beside <code>defaults</code>, in a settings file or in the descriptor of a plugin.</p>
+<p>The sample plugin ships one preset, in its descriptor.
+The whole descriptor, not only its presets, is in <a href="../plugins/">Write declarative plugins</a>.</p>
+<div class="language-xdl xdl-descriptor highlight"><span class="filename">build-logic/src/main/xdl/com.example.greeting.xdl (excerpt)</span><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="na">plugin</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span><span class="nv">friendlyGreeting</span><span class="p">:</span><span class="w"> </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hello there"</span><span class="w"> </span><span class="p">}]</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>To use a preset in a project, write the name of the preset where the root, the extension or the record of the preset goes.
+<code>friendlyGreeting</code> has a root as its head, so it can be the top-level block of a project file:</p>
+<div class="language-xdl xdl-project highlight"><span class="filename">greeter/build.gradle.xdl</span><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="na">friendlyGreeting</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="na">recipient</span><span class="w"> </span><span class="s2">"team"</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>In the project file, the preset is at the project layer, so it wins over the settings default <code>greeting "Hi"</code>.
+A value that you write in the file would still win over the preset.
+See the <a href="../../language/defaults/#preset-priority">order of presets</a>.</p>
+<p>A preset whose head is a record goes where a value goes.
+A preset whose head is an extension goes where you activate the extension.
+To use both kinds, make three changes in the greeting sample.
+The zip of this section holds the sample with these changes.</p>
+<p>First, add two presets to the descriptor, beside <code>friendlyGreeting</code>.
+The head of <code>shouting</code> is the record <code>case</code>, and the head of <code>strictLinting</code> is <code>linting</code>, the block name of the extension <code>Linting</code>:</p>
+<div class="language-xdl xdl-descriptor highlight"><span class="filename">build-logic/src/main/xdl/com.example.greeting.xdl (excerpt)</span><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="na">plugin</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span><span class="na">presets</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">    </span><span class="nv">friendlyGreeting</span><span class="p">:</span><span class="w"> </span><span class="nc">greetingApp</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">greeting</span><span class="w"> </span><span class="s2">"Hello there"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="hll"><span class="w">    </span><span class="nv">shouting</span><span class="p">:</span><span class="w"> </span><span class="nc">case</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">upper</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span></span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="hll"><span class="w">    </span><span class="nv">strictLinting</span><span class="p">:</span><span class="w"> </span><span class="nc">linting</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">strict</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+</span></span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Then add a project, <code>shouter</code>, to the <code>include</code> list of the settings file:</p>
+<div class="language-xdl xdl-settings highlight"><span class="filename">settings.gradle.xdl (excerpt)</span><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="na">settings</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="hll"><span class="w">  </span><span class="na">include</span><span class="w"> </span><span class="p">[</span><span class="s2">"app"</span><span class="p">,</span><span class="w"> </span><span class="s2">"greeter"</span><span class="p">,</span><span class="w"> </span><span class="s2">"shouter"</span><span class="p">]</span>
+</span></span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>In a project file, you write <code>shouting</code> where a <code>case</code> value goes, and <code>strictLinting</code> where you would write the <code>linting</code> block.
+Last, write the project file of <code>shouter</code>, which uses both presets:</p>
+<div class="language-xdl xdl-project highlight"><span class="filename">shouter/build.gradle.xdl</span><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="na">greetingApp</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="na">recipient</span><span class="w"> </span><span class="s2">"team"</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="p">[</span><span class="s2">"Team"</span><span class="p">]</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">  </span><span class="na">letterCase</span><span class="w"> </span><span class="nc">shouting</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">  </span><span class="na">strictLinting</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<ul>
+<li>With <code>letterCase shouting {}</code>, the value of <code>letterCase</code> is a <code>case</code> with <code>upper true</code>.
+  Its provenance names the preset.</li>
+<li>With <code>strictLinting {}</code>, you activate <code>linting</code>, with <code>strict true</code>.</li>
+</ul>
+<p>Run the two tasks of <code>shouter</code>:</p>
+<div class="language-bash highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>./gradlew<span class="w"> </span>:shouter:greet<span class="w"> </span>:shouter:lint
+</span></code></pre></div>
+<p><code>greet</code> prints the greeting in upper case.
+<code>lint</code> fails, because the tag <code>Team</code> is not lowercase:</p>
+<div class="language-text xdl-output highlight"><span class="filename">Output</span><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>HI, team! (for the build) #Team
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>&gt; Tags must be lowercase: Team
+</span></code></pre></div>
+<p>The effective definition is a plain <code>greetingApp</code>, and the name of the preset stays only in the provenance.
+A reaction bound to <code>GreetingApp</code> runs the same way for <code>friendlyGreeting {}</code> and for a <code>greetingApp {}</code> written in full.</p>
+<h2 id="provenance">Getting provenance and the effective definition<a class="headerlink" href="#provenance" title="Permanent link">¶</a></h2>
+<p>When Gradle evaluates a project file, it composes the <em>effective definition</em> of the file.
+For each property of the root, the effective definition has the value, and a provenance record of where the value comes from.</p>
+<ul>
+<li>The base labels are <code>(config)</code>, for a value that you write in a file, and <code>(default)</code>, for the default that the schema declares.</li>
+<li>For defaults rules and presets, the labels name the layers of the table above: <code>&lt;layer&gt; default for …</code> and <code>&lt;layer&gt; preset '&lt;name&gt;' for &lt;scope&gt;</code>.</li>
+</ul>
+<p>The reactions of the plugins read this effective definition, and not the file.</p>
+<p>Your editor shows the effective definition and the reasons for each value, with <em>Show Effective Definition</em> and <em>Explain Value at Cursor</em>.
+See <a href="../../tools/editors/features/#where-values-come-from">Where values come from</a>.
+After a <a href="../../tools/xdl-gradle-sync/">sync</a>, <a href="../../tools/xdl-lsp-client/#exports"><code>xdl-lsp-client</code></a> prints the same information as JSON, without running Gradle:</p>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>xdl-lsp-client<span class="w"> </span>effective<span class="w"> </span>--root<span class="w"> </span>&lt;build-dir&gt;<span class="w"> </span>&lt;build-dir&gt;/greeter/build.gradle.xdl
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>xdl-lsp-client<span class="w"> </span>explain<span class="w">   </span>--root<span class="w"> </span>&lt;build-dir&gt;<span class="w"> </span>&lt;build-dir&gt;/greeter/build.gradle.xdl
+</span></code></pre></div>
+<p>With <code>effective</code>, <code>xdl-lsp-client</code> reports that <code>greeting</code> is <code>"Hello there"</code> in <code>greeter/build.gradle.xdl</code>, with a provenance that names the <code>friendlyGreeting</code> preset.
+With <code>explain</code>, <code>xdl-lsp-client</code> prints the contributions to a property, and why one of them wins.</p>
+<h2 id="validate">Validate without running Gradle<a class="headerlink" href="#validate" title="Permanent link">¶</a></h2>
+<p>After a sync, the tools can validate the files of a Gradle build:</p>
+<div class="language-shell highlight"><span class="filename">Terminal</span><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># 1. Sync: a Tooling API build that builds the included plugin builds, then writes the schemas and their manifest.</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1">#    It is not a full build.</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="c1">#    &lt;build-dir&gt; is the root of the build, the folder of settings.gradle.xdl.</span>
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>xdl-gradle-sync<span class="w"> </span>sync<span class="w"> </span>&lt;build-dir&gt;
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="c1"># 2. Validate: runs no Gradle, and takes milliseconds.</span>
+</span><span id="__span-25-7"><a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="c1">#    Give every .gradle.xdl file that you changed, and always give --root.</span>
+</span><span id="__span-25-8"><a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>xdl-lsp-client<span class="w"> </span>validate<span class="w"> </span>--root<span class="w"> </span>&lt;build-dir&gt;<span class="w"> </span>&lt;build-dir&gt;/settings.gradle.xdl<span class="w"> </span>&lt;build-dir&gt;/app/build.gradle.xdl
+</span></code></pre></div>
+<p>With <code>validate</code>, <code>xdl-lsp-client</code> exits with 0 when it finds no diagnostic, and with 1 when it finds diagnostics.
+For its output and its other exit codes, see <a href="../../tools/xdl-lsp-client/#validate">xdl-lsp-client</a>.</p>
+<p>Sync before the first validation, and again after a change of what Gradle resolves for the build, such as its plugins.
+The cases are in <a href="../../tools/xdl-gradle-sync/#when-to-re-sync">When to re-sync</a>.</p>
+<p>The two tools ship in the <a href="../../tools/distribution/">tools of the Gradle distribution</a>.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+  
+  
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../integration/" class="md-footer__link md-footer__link--prev" aria-label="Previous: How XDL works in Gradle">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                How XDL works in Gradle
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../plugins/" class="md-footer__link md-footer__link--next" aria-label="Next: Write declarative plugins">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Write declarative plugins
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright xdl-footer">
+  <div class="xdl-footer__row">
+    <a class="xdl-footer__logo" href="https://gradle.org" aria-label="Gradle">
+      <img src="../../assets/brand/gradle-logo-light.svg" alt="Gradle" height="26">
+    </a>
+    <nav class="xdl-footer__links" aria-label="Footer">
+      <a href="https://github.com/gradle/xdl">GitHub</a>
+      <a href="https://gradle.org/privacy/">Privacy</a>
+      <a href="https://gradle.org/terms/">Terms</a>
+    </nav>
+    <a class="xdl-footer__community" href="https://gradle.org/slack-invite"><span class="xdl-footer__community-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"></path></svg></span><span><strong>Questions?</strong> Join <code>#declarative-gradle</code> on the Gradle community Slack.</span><span class="xdl-footer__community-cta">Join the Slack&nbsp;<span class="xdl-hero__arrow">→</span></span></a>
+  </div>
+  <p class="xdl-footer__legal">
+    XDL is a Gradle project. © 2026 Gradle, Inc. The content of this site is licensed under the
+    <a href="https://github.com/gradle/declarative-gradle/blob/main/LICENSE">Apache License 2.0</a>.
+    Gradle®, Develocity®, Build Scan®, and the Gradlephant logo are registered trademarks of Gradle, Inc.
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "navigation.indexes", "navigation.footer", "navigation.top", "navigation.path", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/js/tab-links.js"></script>
+      
+        <script src="../../assets/js/story.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
