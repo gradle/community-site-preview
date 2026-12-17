@@ -23,7 +23,7 @@ See [Talk with the Gradle team](../feedback/index.md#slack).
 - **Faster configuration.** Gradle compiles no script for an XDL file, so it configures the build faster on first use and after an [ABI change](../../glossary/index.md#abi-change) to [build logic](../../glossary/index.md#build-logic).
   See [Performance](../../gradle/performance/index.md).
 
-### Why not an existing format, such as TOML or YAML? { #toml-yaml }
+### Why not TOML or YAML? { #toml-yaml }
 
 A build requires extension points between plugins, and [layers](../../language/defaults/index.md#layers) of defaults with provenance.
 TOML and YAML, with JSON Schema, have neither.
