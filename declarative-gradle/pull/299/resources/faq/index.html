@@ -2888,22 +2888,24 @@ The tools for TOML or YAML do not read it.
 To offset this, the <a href="../../tools/distribution/">language server and the formatter</a> ship in the Gradle distribution.
 There are editor packages for IntelliJ IDEA, VS Code, Neovim and Emacs.</p>
 <h3 id="xml-xsd">Why not XML and XSD?<a class="headerlink" href="#xml-xsd" title="Permanent link">¶</a></h3>
-<p>XML with XSD is a mature pair, and coding agents read and write it well.
-In XSD, two parts of the model of a build require more declarations, or more code in the <a href="../../language/basics/#two-languages">host program</a>.
+<p>XML with XSD is a mature pair.
+Coding agents read and write it well.
+In XSD, two parts of the model of a build require extension points in the schema, or code in the <a href="../../language/basics/#two-languages">host program</a>.
 XML also requires escapes in a file that you write by hand.</p>
 <ul>
 <li><strong>Extensions of several plugins.</strong> In XSD, the content of an element accepts the elements of several plugins only at an extension point of its schema, such as a wildcard.
-  For example, the XSD of the Maven <code>pom.xml</code> file declares the <code>configuration</code> of a plugin as a wildcard that validators skip.
-  An element has one type, so two plugins cannot both derive a type for it.
-  A wildcard accepts any global element of the namespaces that it allows, so a plugin cannot limit the places where its elements are valid.
+  For example, the schema of the Maven <code>pom.xml</code> file declares the content of a plugin's <code>configuration</code> as a wildcard that validators skip.
+  An element has one type, so it cannot have the derived types of two independent plugins at once.
+  A wildcard accepts any global element of the namespaces that it allows, so a plugin author cannot choose where their elements are valid.
   In XDL, an extension names its targets, as in <code>extension Linting for Documented</code>.
-  A body that is not <a href="../../language/extensions/#closed">closed</a> accepts the extensions of several plugins, but two extensions with one <a href="../../language/extensions/#block-names">block name</a> are both invalid there.</li>
-<li><strong>Layers of defaults.</strong> In XSD, only the schema declares defaults, so a host program merges the XML files of a build with rules of its own.
-  For example, Maven merges the plugin configuration of a parent and a child <code>pom.xml</code> file with rules such as <code>combine.children="append"</code>.
+  A body that is not <a href="../../language/extensions/#closed">closed</a> accepts the extensions of several plugins, but two extensions with one <a href="../../language/extensions/#block-names">block name</a> are both invalid in it.</li>
+<li><strong>Layers of defaults.</strong> In XSD, only the schema declares defaults.
+  For defaults from other files, a host program merges the XML files of a build with rules that it defines.
+  For example, Maven merges the plugin configuration of a parent and a child <code>pom.xml</code> file by the rules that attributes such as <code>combine.children="append"</code> name.
   An editor that shows the effective definition requires the same rules.
   In XDL, the evaluator composes the layers, and records the provenance of each value.
   Gradle, the language server and the playground run this evaluator, so your editor shows the values that Gradle uses.</li>
-<li><strong>Escaping.</strong> In an attribute value, and in text outside a CDATA section, you escape <code>&lt;</code> and <code>&amp;</code>, so <code>?os=linux&amp;arch=arm64</code> becomes <code>?os=linux&amp;amp;arch=arm64</code>.
+<li><strong>Escaping.</strong> In an attribute value, and in text outside a <code>&lt;![CDATA[…]]&gt;</code> section, you escape <code>&lt;</code> and <code>&amp;</code>, so <code>?os=linux&amp;arch=arm64</code> becomes <code>?os=linux&amp;amp;arch=arm64</code>.
   In XDL, you write <code>"?os=linux&amp;arch=arm64"</code> with no escape.</li>
 </ul>
 <p>XDL is one more syntax to learn.
