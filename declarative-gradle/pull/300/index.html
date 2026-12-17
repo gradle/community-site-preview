@@ -509,10 +509,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#faster-builds-fewer-wrong-edits" class="md-nav__link">
+  <a href="#faster-builds-less-waiting-in-your-ide" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Faster builds. Fewer wrong edits.
+        Faster builds. Less waiting in your IDE.
       
     </span>
   </a>
@@ -543,10 +543,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#edits-that-never-break-silently" class="md-nav__link">
+  <a href="#self-describing-builds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Edits that never break silently
+        Self-describing builds
       
     </span>
   </a>
@@ -2302,10 +2302,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#faster-builds-fewer-wrong-edits" class="md-nav__link">
+  <a href="#faster-builds-less-waiting-in-your-ide" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Faster builds. Fewer wrong edits.
+        Faster builds. Less waiting in your IDE.
       
     </span>
   </a>
@@ -2336,10 +2336,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#edits-that-never-break-silently" class="md-nav__link">
+  <a href="#self-describing-builds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Edits that never break silently
+        Self-describing builds
       
     </span>
   </a>
@@ -2442,24 +2442,21 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="n">alias</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">plugins</span><span class="p">.</span><span class="na">android</span><span class="p">.</span><span class="na">library</span><span class="p">)</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">alias</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">plugins</span><span class="p">.</span><span class="na">kotlin</span><span class="p">.</span><span class="na">compose</span><span class="p">)</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">android</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"com.acme.store.mobile.feature.catalog"</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="n">compileSdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">36</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="n">defaultConfig</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">minSdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="n">buildFeatures</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">compose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dependencies</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">platform</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">compose</span><span class="p">.</span><span class="na">bom</span><span class="p">))</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">)</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">.</span><span class="na">tooling</span><span class="p">.</span><span class="na">preview</span><span class="p">)</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">material3</span><span class="p">)</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="n">debugImplementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">.</span><span class="na">tooling</span><span class="p">)</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:design-system"</span><span class="p">))</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:data"</span><span class="p">))</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:network"</span><span class="p">))</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">}</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">android</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"com.acme.store.mobile.feature.catalog"</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">compileSdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">36</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="n">defaultConfig</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">minSdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="n">buildFeatures</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">compose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">dependencies</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">platform</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">compose</span><span class="p">.</span><span class="na">bom</span><span class="p">))</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">)</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">.</span><span class="na">tooling</span><span class="p">.</span><span class="na">preview</span><span class="p">)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="n">debugImplementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">androidx</span><span class="p">.</span><span class="na">ui</span><span class="p">.</span><span class="na">tooling</span><span class="p">)</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:design-system"</span><span class="p">))</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:data"</span><span class="p">))</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="n">implementation</span><span class="p">(</span><span class="n">project</span><span class="p">(</span><span class="s">":mobile:network"</span><span class="p">))</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">}</span>
 </span></code></pre></div>
 <div aria-hidden="true" class="xdl-ide__arrow">→</div>
 <div class="language-xdl highlight"><span class="filename">build.gradle.xdl</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">composeFeature</span><span class="w"> </span><span class="p">{</span>
@@ -2479,15 +2476,14 @@
 </section>
 <section class="xdl-band xdl-band--proof">
 <div class="xdl-wrap">
-<h2 class="xdl-center" id="faster-builds-fewer-wrong-edits">Faster builds. Fewer wrong edits.<a class="headerlink" href="#faster-builds-fewer-wrong-edits" title="Permanent link">¶</a></h2>
-<p class="xdl-lead xdl-center">Less waiting on each run, and fewer runs to get a change right.</p>
+<h2 class="xdl-center" id="faster-builds-less-waiting-in-your-ide">Faster builds. Less waiting in your IDE.<a class="headerlink" href="#faster-builds-less-waiting-in-your-ide" title="Permanent link">¶</a></h2>
+<p class="xdl-lead xdl-center">Gradle compiles no script for an XDL file, so it configures your build faster,<br>and your IDE assists you sooner.</p>
 <div class="xdl-proof">
 <div class="xdl-proof__item"><span class="xdl-proof__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></span><strong>13x</strong><p>faster to configure on first use than the Kotlin DSL</p></div>
 <div class="xdl-proof__item"><span class="xdl-proof__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"></path><path d="M21 3v5h-5"></path></svg></span><strong>8.3x</strong><p>faster after an <a href="glossary/#abi-change">ABI change</a> to build logic</p></div>
 <div class="xdl-proof__item"><span class="xdl-proof__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"></path><path d="m16 7 5 5-5 5"></path></svg></span><strong>12x</strong><p>shorter wait for IDE assistance in build files on a fresh checkout</p></div>
-<div class="xdl-proof__item"><span class="xdl-proof__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><path d="M9 14h.01"></path><path d="M15 14h.01"></path></svg></span><strong>94–99%</strong><p>agent edits correct, up from 85–94% with the Kotlin DSL</p></div>
 </div>
-<p class="xdl-caption">Benchmarked on a build of 8,190 projects. Graded on three Claude models. <a href="gradle/performance/">See the benchmarks&nbsp;→</a></p>
+<p class="xdl-caption">Benchmarked on a build of 8,190 projects. <a href="gradle/performance/">See the benchmarks&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </div>
 </section>
 <section class="xdl-band xdl-band--gradient">
@@ -2499,25 +2495,25 @@
 <p><span class="xdl-why__pillar">Comprehensibility</span></p>
 <h3 id="read-your-build-at-a-glance">Read your build at a glance<a class="headerlink" href="#read-your-build-at-a-glance" title="Permanent link">¶</a></h3>
 <p>Just data, in the terms of your domain. Your editor shows where every value comes from.</p>
-<p><a href="tools/editors/features/#where-values-come-from">Where values come from&nbsp;→</a></p>
+<p><a href="tools/editors/features/#where-values-come-from">Where values come from&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </li>
 <li>
 <p><span class="xdl-why__pillar">Reliability</span></p>
-<h3 id="edits-that-never-break-silently">Edits that never break silently<a class="headerlink" href="#edits-that-never-break-silently" title="Permanent link">¶</a></h3>
-<p>Gradle, your editor and your agent validate against the same schemas. Edits that add an error are refused.</p>
-<p><a href="tools/editors/features/">Editor features&nbsp;→</a></p>
+<h3 id="self-describing-builds">Self-describing builds<a class="headerlink" href="#self-describing-builds" title="Permanent link">¶</a></h3>
+<p>Your plugins declare every property in a schema, with its type, its allowed values and a doc comment. Gradle, your editor and your agent validate against the same schemas.</p>
+<p><a href="tools/distribution/">Tools in the distribution&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </li>
 <li>
 <p><span class="xdl-why__pillar">Scalability</span></p>
 <h3 id="conventions-without-convention-plugins">Conventions without convention plugins<a class="headerlink" href="#conventions-without-convention-plugins" title="Permanent link">¶</a></h3>
 <p>Share values across projects with <a href="glossary/#defaults-rule">defaults</a> and <a href="glossary/#preset">presets</a>. No scripts to compile, so large builds configure fast.</p>
-<p><a href="gradle/builds/">Configure a Gradle build&nbsp;→</a></p>
+<p><a href="gradle/builds/">Configure a Gradle build&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </li>
 <li>
 <p><span class="xdl-why__pillar">Adaptability</span></p>
 <h3 id="shape-the-language-to-your-domain">Shape the language to your domain<a class="headerlink" href="#shape-the-language-to-your-domain" title="Permanent link">¶</a></h3>
 <p>Plugins declare your build's concepts in a schema and wrap the plugins you use today.</p>
-<p><a href="gradle/plugins/">Write declarative plugins&nbsp;→</a></p>
+<p><a href="gradle/plugins/">Write declarative plugins&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </li>
 </ul>
 </div>
@@ -2562,7 +2558,7 @@
 </span></code></pre></div>
 </div>
 </div>
-<p class="xdl-caption"><a href="gradle/integration/#starter-run">Follow a run of this build, from the settings file to the task&nbsp;→</a></p>
+<p class="xdl-caption">Follow a run of this build, <a href="gradle/integration/#starter-run">from the settings file to the task&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </div>
 </section>
 <section class="xdl-band xdl-band--navy xdl-band--gradle">
@@ -2580,9 +2576,9 @@
 <div class="xdl-wrap xdl-split">
 <div>
 <h2 id="built-for-coding-agents">Built for coding agents<a class="headerlink" href="#built-for-coding-agents" title="Permanent link">¶</a></h2>
-<p class="xdl-lead">The Gradle distribution includes agent skills for XDL. Your agent syncs the build, asks where each value comes from, and edits through the language server, which refuses a change that adds an error.</p>
+<p class="xdl-lead">Your build is unique, with its own plugins and defaults, and your agent was never trained on it. That does not matter, because your build is self-describing. Your agent reads the schemas of its plugins, and where each value comes from. The Gradle distribution includes agent skills and tools for XDL.</p>
 </div>
-<p><a class="md-button md-button--primary" href="get-started/coding-agent/">Start with an agent&nbsp;→</a></p>
+<p><a class="md-button md-button--primary" href="get-started/coding-agent/">Start with an agent&nbsp;<span class="xdl-hero__arrow">→</span></a></p>
 </div>
 </section>
 <section class="xdl-band xdl-band--gradient xdl-band--next">
